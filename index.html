@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWIPE VISA — Survive Uni Abroad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg-deep:#150f22;
+  --bg-deep-2:#1e1533;
+  --card-bg:#fbf7ef;
+  --card-ink:#1c1424;
+  --money:#c8ff3d;
+  --grades:#3ed6ff;
+  --health:#ff5c7a;
+  --rel:#ff3e9a;
+  --luck:#ffd23d;
+  --violet:#9d5cff;
+  --orange:#ff7a3d;
+  --paper-shadow: 0 20px 60px -15px rgba(0,0,0,.6);
+  --font-display:'Baloo 2', system-ui, sans-serif;
+  --font-body:'Space Grotesk', system-ui, sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg-deep);
+  color:var(--card-ink);
+  overflow:hidden;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ============================================================
+   ANIMATED BACKGROUND
+   ============================================================ */
+#bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:radial-gradient(circle at 20% 20%, var(--bg-deep-2), var(--bg-deep) 70%);
+}
+.blob{
+  position:absolute;border-radius:50%;
+  filter:blur(60px);opacity:.55;
+  mix-blend-mode:screen;
+  animation: drift 22s ease-in-out infinite;
+}
+.blob.b1{width:420px;height:420px;background:var(--violet);top:-10%;left:-10%;animation-duration:26s;}
+.blob.b2{width:360px;height:360px;background:var(--rel);bottom:-12%;right:-8%;animation-duration:19s;animation-delay:-4s;}
+.blob.b3{width:300px;height:300px;background:var(--grades);top:40%;right:-15%;animation-duration:24s;animation-delay:-9s;}
+.blob.b4{width:260px;height:260px;background:var(--money);bottom:10%;left:-12%;animation-duration:21s;animation-delay:-2s;}
+.blob.b5{width:200px;height:200px;background:var(--luck);top:5%;right:20%;animation-duration:17s;animation-delay:-7s;}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1);}
+  25%{transform:translate(40px,60px) scale(1.1);}
+  50%{transform:translate(-30px,30px) scale(.95);}
+  75%{transform:translate(20px,-40px) scale(1.05);}
+  100%{transform:translate(0,0) scale(1);}
+}
+.noise{
+  position:absolute;inset:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes pulseglow{0%,100%{box-shadow:0 0 0 0 rgba(255,92,122,0);}50%{box-shadow:0 0 40px 6px var(--danger-glow, rgba(255,92,122,.35));}}
+.crisis #bg{animation:none;}
+.crisis .app{animation: pulseglow 1.1s ease-in-out infinite;}
+
+/* ============================================================
+   APP FRAME (phone-style container)
+   ============================================================ */
+.app{
+  position:relative;z-index:1;
+  width:min(430px, 94vw);
+  height:min(860px, 94vh);
+  background:linear-gradient(180deg, #241a3a, #16101f);
+  border-radius:38px;
+  border:2px solid rgba(255,255,255,.08);
+  box-shadow:var(--paper-shadow), inset 0 0 0 1px rgba(255,255,255,.04);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  transition: box-shadow .3s ease;
+}
+
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:28px 22px;
+  opacity:0;pointer-events:none;
+  transform:translateY(14px);
+  transition:opacity .45s ease, transform .45s ease;
+  overflow-y:auto;
+}
+.screen.active{opacity:1;pointer-events:auto;transform:translateY(0);}
+.app-stage{position:relative;flex:1;}
+
+/* ============================================================
+   INTRO SCREEN
+   ============================================================ */
+#intro-screen{align-items:stretch;justify-content:flex-start;text-align:left;gap:14px;}
+.stamp{
+  align-self:flex-start;
+  font-family:var(--font-mono);
+  font-size:11px;letter-spacing:.14em;
+  color:var(--luck);
+  border:1.5px dashed var(--luck);
+  padding:4px 10px;border-radius:100px;
+  text-transform:uppercase;
+  transform:rotate(-3deg);
+}
+.intro-title{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:46px;line-height:.95;
+  color:#fff;margin:10px 0 2px;
+  letter-spacing:-.01em;
+}
+.intro-title span{
+  background:linear-gradient(90deg,var(--rel),var(--orange) 60%, var(--luck));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.intro-sub{
+  font-family:var(--font-mono);
+  font-size:12.5px;color:rgba(255,255,255,.55);
+  margin-bottom:6px;letter-spacing:.02em;
+}
+.intro-copy{
+  font-size:15px;line-height:1.55;
+  color:rgba(255,255,255,.85);
+  margin:6px 0 4px;
+}
+.intro-copy b{color:#fff;}
+.stat-legend{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  margin:14px 0 6px;
+}
+.legend-chip{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:8px 10px;
+  font-size:12.5px;color:#fff;
+}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex:none;}
+
+.name-block{margin-top:auto;padding-top:16px;}
+.name-label{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;
+  color:rgba(255,255,255,.5);text-transform:uppercase;margin-bottom:8px;
+}
+#playerName{
+  width:100%;padding:14px 16px;border-radius:16px;
+  border:2px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);
+  color:#fff;font-family:var(--font-body);font-size:16px;font-weight:600;
+  outline:none;transition:border-color .2s ease, background .2s ease;
+}
+#playerName:focus{border-color:var(--rel); background:rgba(255,255,255,.1);}
+#playerName::placeholder{color:rgba(255,255,255,.35);}
+
+.btn{
+  font-family:var(--font-display);font-weight:700;font-size:17px;
+  border:none;border-radius:100px;
+  cursor:pointer;letter-spacing:.01em;
+  transition:transform .15s ease, filter .15s ease;
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{
+  margin-top:14px;width:100%;padding:16px;
+  background:linear-gradient(90deg,var(--rel), var(--orange));
+  color:#1c1424;box-shadow:0 10px 30px -8px rgba(255,62,154,.6);
+}
+.btn-primary:disabled{opacity:.4;filter:grayscale(.6);cursor:not-allowed;}
+.btn-primary:not(:disabled):hover{filter:brightness(1.08);}
+.sound-toggle{
+  position:absolute;top:22px;right:22px;
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:5;
+}
+
+/* ============================================================
+   GAME SCREEN — HUD
+   ============================================================ */
+#game-screen{padding:18px 18px 14px;}
+.hud{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+.hud-top{display:flex;align-items:center;justify-content:space-between;}
+.player-chip{display:flex;align-items:center;gap:8px;}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rel),var(--violet));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:800;color:#fff;font-size:15px;
+  flex:none;
+}
+.player-name{font-family:var(--font-display);font-weight:700;font-size:15px;color:#fff;}
+.player-tag{font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.06em;}
+.day-badge{
+  font-family:var(--font-mono);font-size:11px;color:var(--luck);
+  border:1px solid rgba(255,210,61,.4); padding:4px 9px;border-radius:100px;
+}
+
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.stat{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.stat-icon{font-size:14px;}
+.stat-track{
+  width:100%;height:7px;border-radius:100px;
+  background:rgba(255,255,255,.08);overflow:hidden;position:relative;
+}
+.stat-fill{
+  height:100%;border-radius:100px;
+  transition:width .5s cubic-bezier(.2,.9,.3,1), background .3s ease;
+}
+.stat.warn .stat-track{animation:blink 0.9s ease-in-out infinite;}
+@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0);}50%{box-shadow:0 0 10px 2px rgba(255,255,255,.5);}}
+.stat-label{font-family:var(--font-mono);font-size:8.5px;color:rgba(255,255,255,.45);letter-spacing:.04em;}
+
+/* ============================================================
+   CARD STAGE
+   ============================================================ */
+.card-stage{
+  position:relative;flex:1;margin-top:12px;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.swipe-hint{
+  position:absolute;top:-2px;left:0;right:0;text-align:center;
+  font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,.35);
+  letter-spacing:.05em;
+}
+.deck-shadow{
+  position:absolute;width:88%;height:90%;max-height:100%;
+  background:rgba(255,255,255,.04);
+  border-radius:26px;
+  transform:translateY(14px) scale(.94);
+}
+.card{
+  position:absolute;width:88%;height:90%;max-height:100%;
+  background:var(--card-bg);
+  border-radius:26px;
+  box-shadow:var(--paper-shadow);
+  cursor:grab;user-select:none;
+  touch-action:none;
+  transition:transform .35s cubic-bezier(.2,.8,.3,1), opacity .3s ease;
+  overflow:hidden;
+}
+.card:active{cursor:grabbing;}
+.card::before{ /* perforated visa edge */
+  content:'';position:absolute;left:0;right:0;top:38%;
+  height:1px;
+  background-image:linear-gradient(90deg, rgba(0,0,0,.18) 50%, transparent 50%);
+  background-size:10px 1px;
+  opacity:.5;pointer-events:none;
+}
+.card-scroll{
+  height:100%;overflow-y:auto;
+  padding:22px 20px 18px;
+  display:flex;flex-direction:column;
+  scrollbar-width:thin;
+}
+.card-kicker{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
+  color:rgba(28,20,36,.45);text-transform:uppercase;margin-bottom:6px;
+}
+.card-emoji{font-size:46px;line-height:1;margin-bottom:8px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.15));}
+.card-text{
+  font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1.28;
+  color:var(--card-ink);
+}
+.card-footer{
+  font-family:var(--font-mono);font-size:10px;color:rgba(28,20,36,.4);
+  display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+}
+
+.stamp-overlay{
+  position:absolute;top:28px;
+  font-family:var(--font-display);font-weight:800;font-size:34px;
+  border:5px solid;border-radius:14px;padding:4px 14px;
+  letter-spacing:.05em;opacity:0;transform:rotate(-18deg) scale(1.3);
+  pointer-events:none;z-index:2;
+}
+.stamp-yes{right:16px;color:var(--money);border-color:var(--money);transform:rotate(-12deg);}
+.stamp-no{left:16px;color:var(--health);border-color:var(--health);transform:rotate(12deg);}
+
+/* choice buttons — always visible right below the situation text */
+.choice-row{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.choice-btn{
+  text-align:left;
+  border-radius:18px;padding:13px 15px;
+  border:2px solid rgba(28,20,36,.1);
+  background:#fff;
+  cursor:pointer;
+  font-family:var(--font-body);font-weight:700;font-size:14.5px;color:var(--card-ink);
+  transition:border-color .15s ease, transform .1s ease, background .15s ease;
+}
+.choice-btn:active{transform:scale(.98);}
+.choice-btn.yes{border-color:rgba(200,255,61,.5);}
+.choice-btn.yes:hover{border-color:var(--money);background:#f7ffe0;}
+.choice-btn.no{border-color:rgba(255,92,122,.4);}
+.choice-btn.no:hover{border-color:var(--health);background:#fff0f3;}
+.choice-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* preview chips (used only inside the result modal, not before choosing) */
+.chip{
+  font-family:var(--font-mono);font-size:10.5px;padding:2px 7px;border-radius:100px;
+  font-weight:600;
+}
+.chip.pos{background:rgba(200,255,61,.25);color:#3f5c00;}
+.chip.neg{background:rgba(255,92,122,.2);color:#8a0022;}
+
+/* result modal — replaces the card after a choice, stays until the player taps Ok */
+.result-modal{
+  position:absolute;inset:0;z-index:10;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease;
+}
+.result-modal.show{opacity:1;pointer-events:auto;}
+.result-card{
+  width:88%;max-height:90%;overflow-y:auto;
+  background:var(--card-bg);color:var(--card-ink);
+  border-radius:26px;box-shadow:var(--paper-shadow);
+  padding:26px 22px 22px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  transform:translateY(16px) scale(.96);
+  transition:transform .35s cubic-bezier(.2,1.2,.3,1);
+}
+.result-modal.show .result-card{transform:translateY(0) scale(1);}
+.result-stamp{
+  font-family:var(--font-display);font-weight:800;font-size:13px;
+  letter-spacing:.12em;padding:5px 14px;border-radius:100px;
+  border:2px solid; text-transform:uppercase;
+}
+.result-stamp.yes{color:#3f5c00;border-color:#8fbf00;background:rgba(200,255,61,.18);}
+.result-stamp.no{color:#8a0022;border-color:var(--health);background:rgba(255,92,122,.15);}
+.result-emoji{font-size:44px;margin-top:4px;}
+.result-text{font-family:var(--font-body);font-size:16px;font-weight:600;line-height:1.4;margin-top:2px;}
+.result-deltas{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:4px;}
+.result-timer-row{
+  display:flex;align-items:center;gap:10px;width:100%;margin-top:16px;
+}
+.result-timer-track{
+  flex:1;height:6px;border-radius:100px;background:rgba(28,20,36,.1);overflow:hidden;
+}
+.result-timer-fill{
+  height:100%;width:100%;border-radius:100px;
+  background:linear-gradient(90deg,var(--rel),var(--orange));
+}
+.skip-btn{
+  flex:none;font-family:var(--font-mono);font-size:11px;font-weight:600;
+  color:var(--card-ink);background:rgba(28,20,36,.06);
+  border:1px solid rgba(28,20,36,.15);border-radius:100px;
+  padding:6px 12px;cursor:pointer;white-space:nowrap;
+  transition:background .15s ease, transform .1s ease;
+}
+.skip-btn:active{transform:scale(.94);}
+.skip-btn:hover{background:rgba(28,20,36,.12);}
+
+/* ============================================================
+   ENDING SCREEN
+   ============================================================ */
+#ending-screen{align-items:center;justify-content:center;text-align:center;gap:10px;}
+.ending-emoji{font-size:64px;margin-bottom:6px;animation:popIn .5s cubic-bezier(.2,1.4,.4,1);}
+@keyframes popIn{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.ending-badge{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;
+  color:var(--health);text-transform:uppercase;
+  border:1.5px dashed var(--health);border-radius:100px;padding:4px 12px;
+}
+.ending-title{
+  font-family:var(--font-display);font-weight:800;font-size:28px;color:#fff;
+  line-height:1.15;margin:6px 0;
+}
+.ending-copy{font-size:14.5px;color:rgba(255,255,255,.78);line-height:1.5;max-width:320px;}
+.ending-stats{
+  display:flex;gap:10px;margin:16px 0;flex-wrap:wrap;justify-content:center;
+}
+.ending-stat{
+  font-family:var(--font-mono);font-size:11px;color:#fff;
+  background:rgba(255,255,255,.08);padding:6px 10px;border-radius:12px;
+}
+.ending-meta{font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,.4);margin-bottom:10px;}
+
+/* ============================================================
+   FEEDBACK / LEADERBOARD SCREEN
+   ============================================================ */
+#feedback-screen{align-items:stretch;text-align:left;gap:6px;position:relative;}
+.fb-back{
+  position:absolute;top:0;left:0;
+  background:none;border:none;color:rgba(255,255,255,.5);
+  font-family:var(--font-mono);font-size:11px;cursor:pointer;padding:6px 0;
+}
+.fb-title{
+  font-family:var(--font-display);font-weight:800;font-size:26px;color:#fff;margin:4px 0 8px;
+}
+.fb-summary{
+  font-family:var(--font-mono);font-size:11.5px;color:rgba(255,255,255,.7);
+  line-height:1.7;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px;margin-bottom:6px;
+}
+.section-label{
+  font-family:var(--font-display);font-weight:700;font-size:13.5px;color:#fff;
+  margin:16px 0 8px;
+}
+.lb-list, .eb-list{display:flex;flex-direction:column;gap:6px;}
+.lb-row{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;
+  font-family:var(--font-body);font-size:13px;color:#fff;
+}
+.lb-row .lb-rank{font-family:var(--font-mono);color:var(--luck);font-weight:700;width:26px;flex:none;}
+.lb-row .lb-name{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-row .lb-score{font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,.6);flex:none;}
+.eb-row{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,.75);
+}
+.eb-row .eb-title{width:38%;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.eb-bar-track{flex:1;height:8px;border-radius:100px;background:rgba(255,255,255,.08);overflow:hidden;}
+.eb-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--rel),var(--violet));}
+.eb-pct{width:44px;flex:none;text-align:right;}
+.fb-empty{font-family:var(--font-mono);font-size:11.5px;color:rgba(255,255,255,.4);}
+
+#feedbackText{
+  width:100%;min-height:80px;resize:vertical;
+  border-radius:16px;padding:12px 14px;
+  border:2px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:#fff;
+  font-family:var(--font-body);font-size:14px;
+  outline:none;margin-bottom:10px;
+}
+#feedbackText:focus{border-color:var(--rel);}
+#feedbackText::placeholder{color:rgba(255,255,255,.35);}
+.fb-thanks{
+  font-family:var(--font-mono);font-size:13px;color:var(--money);
+  background:rgba(200,255,61,.1);border-radius:14px;padding:12px;text-align:center;
+}
+
+/* scrollbar hide */
+.screen::-webkit-scrollbar{display:none;}
+.screen{scrollbar-width:none;}
+
+@media (max-height: 700px){
+  .intro-title{font-size:36px;}
+  .card-emoji{font-size:40px;}
+  .card-text{font-size:18px;}
+}
+</style>
+</head>
+<body>
+
+<div id="bg">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+  <div class="blob b5"></div>
+  <div class="noise"></div>
+</div>
+
+<div class="app" id="app">
+
+  <button class="sound-toggle" id="soundToggle" title="Toggle sound">🔊</button>
+
+  <!-- ============ INTRO SCREEN ============ -->
+  <div class="screen active" id="intro-screen">
+    <div class="stamp">✈ ENTRY VISA · STUDENT (500)</div>
+    <h1 class="intro-title">SWIPE<br><span>VISA</span></h1>
+    <div class="intro-sub">a survival card game // Sydney, Australia</div>
+    <p class="intro-copy">
+      You've just landed with two suitcases, a suspicious amount of instant noodles, and a scholarship that
+      covers <b>almost</b> nothing. Somewhere between 9am tutorials, share-house drama, Sushi Hub conveyor belts
+      and 3am Valorant ranked, you have to survive a full semester without your stats hitting rock bottom —
+      or blowing up in your favour a little <i>too</i> hard.
+    </p>
+    <p class="intro-copy">
+      Every card is a moment. <b>Swipe right</b> (or tap Agree) to go for it. <b>Swipe left</b> (or tap Decline)
+      to play it safe. There is no correct answer — just consequences.
+    </p>
+    <div class="stat-legend">
+      <div class="legend-chip"><span class="legend-dot" style="background:var(--money)"></span>💰 Money</div>
+      <div class="legend-chip"><span class="legend-dot" style="background:var(--grades)"></span>📚 Grades</div>
+      <div class="legend-chip"><span class="legend-dot" style="background:var(--health)"></span>❤️ Health</div>
+      <div class="legend-chip"><span class="legend-dot" style="background:var(--rel)"></span>💕 Relationships</div>
+      <div class="legend-chip"><span class="legend-dot" style="background:var(--luck)"></span>🍀 Luck</div>
+    </div>
+    <div class="name-block">
+      <div class="name-label">Passport name</div>
+      <input id="playerName" type="text" placeholder="e.g. Minh, Linh, Kevin..." maxlength="18" autocomplete="off">
+      <button class="btn btn-primary" id="startBtn" disabled>Begin the semester →</button>
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div class="screen" id="game-screen">
+    <div class="hud">
+      <div class="hud-top">
+        <div class="player-chip">
+          <div class="avatar" id="avatarInitial">?</div>
+          <div>
+            <div class="player-name" id="hudName">Player</div>
+            <div class="player-tag" id="hudTag">Semester 1 · Week 1</div>
+          </div>
+        </div>
+        <div class="day-badge" id="dayBadge">CARD 1</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat" id="stat-money">
+          <div class="stat-icon">💰</div>
+          <div class="stat-track"><div class="stat-fill" style="background:var(--money)"></div></div>
+          <div class="stat-label">MONEY</div>
+        </div>
+        <div class="stat" id="stat-grades">
+          <div class="stat-icon">📚</div>
+          <div class="stat-track"><div class="stat-fill" style="background:var(--grades)"></div></div>
+          <div class="stat-label">GRADES</div>
+        </div>
+        <div class="stat" id="stat-health">
+          <div class="stat-icon">❤️</div>
+          <div class="stat-track"><div class="stat-fill" style="background:var(--health)"></div></div>
+          <div class="stat-label">HEALTH</div>
+        </div>
+        <div class="stat" id="stat-rel">
+          <div class="stat-icon">💕</div>
+          <div class="stat-track"><div class="stat-fill" style="background:var(--rel)"></div></div>
+          <div class="stat-label">RELS</div>
+        </div>
+        <div class="stat" id="stat-luck">
+          <div class="stat-icon">🍀</div>
+          <div class="stat-track"><div class="stat-fill" style="background:var(--luck)"></div></div>
+          <div class="stat-label">LUCK</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-stage">
+      <div class="swipe-hint">← drag or tap a choice →</div>
+      <div class="deck-shadow"></div>
+      <div class="card" id="card">
+        <div class="stamp-overlay stamp-yes" id="stampYes">APPROVED</div>
+        <div class="stamp-overlay stamp-no" id="stampNo">DENIED</div>
+        <div class="card-scroll">
+          <div class="card-kicker" id="cardKicker">Situation</div>
+          <div class="card-emoji" id="cardEmoji">🎴</div>
+          <div class="card-text" id="cardText">Loading...</div>
+          <div class="choice-row" id="choiceRow">
+            <button class="choice-btn no" id="btnDeclineMain"></button>
+            <button class="choice-btn yes" id="btnAgreeMain"></button>
+          </div>
+          <div class="card-footer">
+            <span id="cardMeta">Sydney, AU</span>
+          </div>
+        </div>
+      </div>
+      <div class="result-modal" id="resultModal">
+        <div class="result-card">
+          <div class="result-stamp" id="resultStamp">APPROVED</div>
+          <div class="result-emoji" id="resultEmoji">🎴</div>
+          <div class="result-text" id="resultText"></div>
+          <div class="result-deltas" id="resultDeltas"></div>
+          <div class="result-timer-row">
+            <div class="result-timer-track"><div class="result-timer-fill" id="resultTimerFill"></div></div>
+            <button class="skip-btn" id="skipBtn">Skip ⏭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ENDING SCREEN ============ -->
+  <div class="screen" id="ending-screen">
+    <div class="ending-badge" id="endingBadge">GAME OVER</div>
+
+    <div class="ending-emoji" id="endingEmoji">🎓</div>
+    <div class="ending-title" id="endingTitle">Ending title</div>
+    <div class="ending-meta" id="endingMeta"></div>
+    <p class="ending-copy" id="endingCopy">Ending description</p>
+    <div class="ending-stats" id="endingStats"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+      <button class="btn btn-primary" id="restartBtn" style="width:auto;padding:14px 30px;">Play again ↺</button>
+      <button class="btn" id="downloadBtn" style="width:auto;padding:14px 24px;background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:none;">📥 Download my results</button>
+    </div>
+    <button class="btn" id="toFeedbackBtn" style="width:auto;padding:10px 20px;margin-top:14px;background:none;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.2);box-shadow:none;font-size:13px;">📊 Leaderboard &amp; feedback →</button>
+  </div>
+
+  <!-- ============ FEEDBACK / LEADERBOARD SCREEN ============ -->
+  <div class="screen" id="feedback-screen">
+    <button class="fb-back" id="backToEndingBtn">← back</button>
+    <div class="stamp" style="margin-top:34px;">📊 COMMUNITY</div>
+    <h2 class="fb-title">The Numbers</h2>
+    <div class="fb-summary" id="statsSummary">Loading stats…</div>
+
+    <div class="section-label">🏆 Leaderboard — most cards survived</div>
+    <div class="lb-list" id="leaderboardList">Loading…</div>
+
+    <div class="section-label">🎭 Ending breakdown</div>
+    <div class="eb-list" id="endingBreakdown">Loading…</div>
+
+    <div class="section-label">💬 Got feedback?</div>
+    <div id="feedbackForm">
+      <textarea id="feedbackText" placeholder="Bugs, favourite card, ideas for new situations — let us know!" maxlength="600"></textarea>
+      <button class="btn btn-primary" id="submitFeedbackBtn" style="width:auto;padding:12px 26px;">Send feedback</button>
+    </div>
+    <div class="fb-thanks" id="feedbackThanks" style="display:none;">Thanks for the feedback! 🙌</div>
+
+    <button class="btn btn-primary" id="playAgainFromFeedback" style="width:auto;padding:14px 30px;margin-top:18px;">Play again ↺</button>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — paste your deployed Google Apps Script Web App URL
+   here to turn on the leaderboard / stats collection / feedback.
+   Leave blank and the game still works fully offline — the
+   leaderboard screen will just say it isn't connected yet.
+   See the companion Code.gs + setup instructions for how to
+   get this URL.
+   ============================================================ */
+const CONFIG = {
+  SHEET_API_URL: 'https://script.google.com/macros/s/AKfycbyTBqubikrPV9zd49Ub5wN-e692MrvQfGVg4Q63DUL5n1on-GTeMpD_wxWX4d2FnMRfjw/exec'
+};
+
+/* ============================================================
+   SECTION 0: STATE
+   ============================================================ */
+const STATS = ['money','grades','health','rel','luck'];
+const STAT_META = {
+  money:{icon:'💰', label:'Money'},
+  grades:{icon:'📚', label:'Grades'},
+  health:{icon:'❤️', label:'Health'},
+  rel:{icon:'💕', label:'Relationships'},
+  luck:{icon:'🍀', label:'Luck'}
+};
+
+let state = {
+  name: '',
+  stats: { money:50, grades:50, health:50, rel:50, luck:50 },
+  flags: new Set(),
+  shown: new Set(),
+  queue: [],
+  cardCount: 0,
+  currentCard: null,
+  soundOn: true,
+  history: [],
+  pendingBreach: null,
+  lastEnding: null,
+  lastPlaytimeSeconds: 0,
+  startedAt: null
+};
+
+/* ============================================================
+   SECTION 1: CARD BANK
+   Add new cards anywhere in this array. Structure:
+   {
+     id: 'unique_id',
+     emoji: '🎮',
+     kicker: 'small top label (optional)',
+     text: 'the situation text',
+     requires: ['flag'],   // optional — only eligible once these flags are set
+     excludes: ['flag'],   // optional — blocked if any of these flags are set
+     agree: { label, effects:{stat:±n}, response:'flavor text', flags:['x'], next:'card_id' },
+     decline:{ label, effects:{stat:±n}, response:'flavor text', flags:['x'], next:'card_id' }
+   }
+   Only stats that change need to appear in `effects`.
+   ============================================================ */
+const CARDS = [
+
+/* ---------- SCHOOL / GRADES ---------- */
+{id:'g1', emoji:'🎮', kicker:'9:03 AM', text:"Tutorial started 3 minutes ago. You're one Valorant round away from a comeback. Skip class?",
+  agree:{label:'Finish the round, skip class', effects:{grades:-8, health:+3}, response:'Clutched a 1v3. Tutor marks you absent. Worth it? Unclear.', flags:['skipped_class','valorant_path']},
+  decline:{label:'Alt+F4 and sprint to uni', effects:{grades:+5, health:-3}, response:'You arrive sweaty, 40 seconds early, and mildly heroic.'}},
+
+{id:'g2', emoji:'☕', kicker:'11:58 PM', text:'Essay due at midnight. You have a paragraph and a dream. Pull an all-nighter?',
+  agree:{label:'Pull the all-nighter', effects:{grades:+7, health:-14}, response:'Submitted at 11:59:47. Your soul left your body around 3am.', flags:['allnighter']},
+  decline:{label:'Submit what you have + apologise', effects:{grades:-6, health:+4}, response:'Lecturer accepts a very honest email. Late penalty stings.'}},
+
+{id:'g3', emoji:'🧑‍🤝‍🧑', kicker:'Group Project', text:'One group member has contributed exactly nothing and the deadline is tomorrow. Call them out in the group chat?',
+  agree:{label:'Call them out publicly', effects:{grades:+4, rel:-6}, response:'They finally do their slide. Group chat is now Chernobyl.'},
+  decline:{label:'Just do their part yourself', effects:{grades:+2, health:-6}, response:'You are now doing five people\'s work. Iconic, exhausting.'}},
+
+{id:'g4', emoji:'🤖', kicker:'Turnitin 6.0', text:'Your essay got flagged for "AI-generated content" — you swear you wrote it, just... tired. Appeal it?',
+  agree:{label:'Appeal with your draft history', effects:{grades:+3, luck:-3}, response:'Google Docs version history saves your academic life.', flags:['ai_essay']},
+  decline:{label:'Just accept the zero, avoid drama', effects:{grades:-10}, response:'You take the L. The AI detector remains undefeated and wrong.', flags:['ai_essay']}},
+
+{id:'g5', emoji:'🏅', kicker:'Scholarship', text:'A scholarship application is due tonight. It needs a 500-word "why you deserve this" essay.',
+  agree:{label:'Write it, flatter yourself shamelessly', effects:{grades:+6, money:+10}, response:'You get the scholarship. You also cringe reading it back forever.'},
+  decline:{label:"Skip it, you'll survive on instant noodles", effects:{money:-8}, response:'Someone less qualified but more available gets it instead.'}},
+
+{id:'g6', emoji:'🧑‍🏫', kicker:'Office Hours', text:'Your professor offers office hours to discuss your grade. Awkward silence guaranteed. Go?',
+  agree:{label:'Go, brave the silence', effects:{grades:+8, luck:+2}, response:'Turns out professors are just tired humans who like initiative.'},
+  decline:{label:'Email instead, avoid eye contact', effects:{grades:+2}, response:'You get a reply in nine business days. Riveting.'}},
+
+{id:'g7', emoji:'📖', kicker:'Exam Block', text:'Exam block starts Monday. Your friends want one last night out before the grind. Go?',
+  agree:{label:'One last night out', effects:{rel:+6, grades:-5, health:-4}, response:'Worth it for the memories. Regrettable for the 9am exam.'},
+  decline:{label:'Stay in, start revising early', effects:{grades:+7, rel:-3}, response:'Your group chat sends photos. You send flashcards.'}},
+
+{id:'g8', emoji:'🎓', kicker:'Throwback', text:'A HSC/VCE group chat resurfaces, reminiscing about "the good old days" of exams that actually mattered less than uni does now.',
+  agree:{label:'Join the nostalgia spiral', effects:{luck:+3, grades:-2}, response:'You feel oddly comforted knowing everyone is equally lost.'},
+  decline:{label:'Mute the chat, focus on now', effects:{grades:+3}, response:'Productive, but you miss out on a genuinely funny meme.'}},
+
+{id:'g9', emoji:'🌧️', kicker:'8 AM Lecture', text:'It is pouring rain and your 8am lecture is on the other side of a very large campus.',
+  agree:{label:'Brave the rain, go anyway', effects:{grades:+4, health:-3}, response:'You arrive looking like a drowned rat. Notes: acquired.'},
+  decline:{label:'Watch the recording later (you won\'t)', effects:{grades:-4, health:+2}, response:'The recording sits unwatched until study week. Classic.'}},
+
+{id:'g10', emoji:'🔋', kicker:'Exam Room', text:'Your laptop hits 3% battery mid-exam and the exam hall has exactly one power outlet, occupied.',
+  agree:{label:'Beg the neighbour to share the outlet', effects:{grades:+5, rel:+2}, response:'A stranger becomes a wartime ally. You both survive.'},
+  decline:{label:'Hand-write the rest in a panic', effects:{grades:-3, health:-3}, response:'Your hand cramps into a claw. The invigilator looks concerned.'}},
+
+{id:'g11', emoji:'🔕', kicker:'Group Chat', text:'Assignment due in 12 hours and the group chat has gone completely silent since yesterday.',
+  agree:{label:'Send the passive-aggressive "hey guys??"', effects:{grades:+3, rel:-2}, response:'Three people appear instantly, pretending they were "just about to reply".'},
+  decline:{label:'Silently do it all yourself again', effects:{grades:+2, health:-5}, response:'You mutter "it\'s fine" while internally combusting.'}},
+
+{id:'g12', emoji:'📚', kicker:'Library', text:'Every desk in the library is "reserved" with a single water bottle and no human in sight. Take one anyway?',
+  agree:{label:'Take the seat, bottle be damned', effects:{luck:-2, grades:+3}, response:'You study in peace. Somewhere, a ghost water bottle owner seethes.'},
+  decline:{label:'Respect the invisible claim, leave', effects:{grades:-2, luck:+1}, response:'You wander for 20 minutes and end up studying on the floor.'}},
+
+{id:'g13', emoji:'🔀', kicker:'Big Decision', text:'You\'re two years into your degree and suddenly convinced you should switch majors entirely.',
+  agree:{label:'Switch majors', effects:{grades:-6, money:-10, luck:+8}, response:'Terrifying. Also the first time in months you feel excited about class.'},
+  decline:{label:'Stick with the plan, ignore the feeling', effects:{grades:+2, luck:-4}, response:'Stable. Safe. A small part of you wonders "what if" forever.'}},
+
+{id:'g14', emoji:'😬', kicker:'False Alarm', text:'You get an email: "please see me regarding academic integrity." You definitely didn\'t cheat. Panic-email back immediately?',
+  agree:{label:'Reply immediately, over-explain everything', effects:{grades:-1, health:-4}, response:'Turns out it was a formatting mix-up. You aged five years for nothing.'},
+  decline:{label:'Wait, breathe, reply calmly tomorrow', effects:{health:+2, luck:+2}, response:'Same outcome, way less cortisol. Growth, arguably.'}},
+
+{id:'g15', emoji:'🖥️', kicker:'Presentation Day', text:"You open your laptop for your group presentation and realise you forgot to actually make your slides.",
+  agree:{label:'Wing it with zero slides', effects:{grades:-7, rel:-3}, response:'You improvise for six minutes. It is somehow both impressive and unhinged.'},
+  decline:{label:'Ask to present last, build slides now', effects:{grades:+1, health:-5}, response:'You build a deck in 12 minutes flat. Personal record.'}},
+
+/* ---------- MONEY ---------- */
+{id:'m1', emoji:'🛍️', kicker:'Checkout', text:'Afterpay offers to split your $180 haul into 4 easy payments. Surely fine?',
+  agree:{label:'Afterpay it', effects:{money:-10, luck:-3}, response:'Future You receives a calendar full of surprise debits. Future You is furious.'},
+  decline:{label:'Put half of it back', effects:{money:+2}, response:'You leave with dignity and slightly less stuff. Mature, honestly.'}},
+
+{id:'m2', emoji:'📄', kicker:'Payslip', text:'Your part-time job offers extra shifts that would push you past your visa\'s work-hour cap. Take them anyway?',
+  agree:{label:'Take the extra shifts', effects:{money:+15, luck:-8}, response:'Cash is good. The paranoia every time you see a compliance email is not.', flags:['overworked_visa']},
+  decline:{label:'Stay within the legal cap', effects:{money:-4, luck:+4}, response:'Tighter budget, zero paranoia. You sleep fine.'}},
+
+{id:'m3', emoji:'🏠', kicker:'Share House', text:'Your landlord texts: rent is going up $60/week, effective next month, no explanation given.',
+  agree:{label:'Just accept it, moving is worse', effects:{money:-12}, response:'Sydney rental market wins again. You update your budget spreadsheet quietly.'},
+  decline:{label:'Push back, threaten to leave', effects:{money:+4, luck:-2}, response:'They knock it down to $30. A small, exhausting victory.'}},
+
+{id:'m4', emoji:'🛵', kicker:'Side Hustle', text:'A friend suggests doing food delivery on your bike between classes for extra cash.',
+  agree:{label:'Sign up, start delivering', effects:{money:+10, health:-6}, response:'Sydney hills destroy your calves. Your bank account, however, thrives.'},
+  decline:{label:'Skip it, protect your knees', effects:{health:+3, money:-2}, response:'Knees: fine. Wallet: still sad, but intact.'}},
+
+{id:'m5', emoji:'📱', kicker:'Zalo Group', text:'An old classmate messages you on Zalo about an "amazing crypto opportunity" with guaranteed returns.',
+  agree:{label:'Send them some money "to try it"', effects:{money:-20, luck:-6}, response:'The classmate goes suspiciously quiet after payment. You know how this ends.', flags:['crypto_scammed']},
+  decline:{label:'Politely decline, block if needed', effects:{luck:+3}, response:'Your wallet lives to see another day. Wisdom: +1.'}},
+
+{id:'m6', emoji:'📦', kicker:'TikTok Shop', text:'You discover TikTok Shop dropshipping and become convinced you could run an empire from your dorm room.',
+  agree:{label:'Invest your savings into inventory', effects:{money:-15, luck:+2}, response:'Forty boxes of phone cases now live under your bed. The grind begins.', flags:['dropship_king']},
+  decline:{label:'Watch the trend from a safe distance', effects:{money:+2}, response:'You save your money and your bedroom floor space. Responsible.'}},
+
+{id:'m7', emoji:'🏉', kicker:'Footy Tipping', text:'Your housemates start a footy tipping pool with real money on the line. In?',
+  agree:{label:'Throw in $20, tip blind', effects:{money:-6, rel:+4}, response:'You know nothing about rugby league. You place dead last. Worth it for the banter.'},
+  decline:{label:'Watch from the sidelines', effects:{money:+1, rel:-2}, response:'You save $20 and miss out on the group chat chaos.'}},
+
+{id:'m8', emoji:'🎰', kicker:'Pub Night', text:'A pub outing ends near a wall of pokies machines, gently glowing, whispering "just one go."',
+  agree:{label:'Feed the machine $10', effects:{money:-10, luck:-4}, response:'The machine wins. It always wins. You knew that already, somehow.'},
+  decline:{label:'Walk straight past', effects:{luck:+2}, response:'You order a lemon lime bitters instead. Genuinely the better move.'}},
+
+{id:'m9', emoji:'💌', kicker:'Remittance', text:'Your mum casually mentions the roof back home needs fixing. No pressure, she says. (There is pressure.)',
+  agree:{label:'Send money home this week', effects:{money:-14, rel:+8}, response:'The roof gets fixed. Your ramen diet intensifies. Family first.'},
+  decline:{label:'Explain you\'re tight this month', effects:{money:+2, rel:-6}, response:'She says "it\'s okay" in the tone that means it is not entirely okay.'}},
+
+{id:'m10', emoji:'🔑', kicker:'Bond Dispute', text:'You\'re moving out and the landlord wants to withhold your bond over a "stain" that was there before you moved in.',
+  agree:{label:'Fight it at NSW Fair Trading', effects:{money:+10, luck:-2, health:-3}, response:'Paperwork hell, but you get your bond back. Bureaucracy: defeated.'},
+  decline:{label:"Let it go, not worth the stress", effects:{money:-10, health:+3}, response:'You lose the money but keep your peace of mind. Debatable trade.'}},
+
+{id:'m11', emoji:'🧸', kicker:'Blind Box', text:'The Labubu wall at the pop-up store is calling your name. One blind box couldn\'t hurt, right?',
+  agree:{label:'Buy a blind box (or five)', effects:{money:-9, luck:+5}, response:'You get the secret rare. Financially reckless, spiritually fulfilled.'},
+  decline:{label:'Walk away, admire from afar', effects:{money:+2, luck:-1}, response:'You save your money. You will think about that box for a week.'}},
+
+{id:'m12', emoji:'🎲', kicker:'Star Sydney', text:'Housemates invite you to check out the casino at The Star, "just to look around."',
+  agree:{label:'Go, and maybe place one bet', effects:{money:-12, luck:-3, rel:+4}, response:'The house always wins. You had fun losing, at least.'},
+  decline:{label:'Meet them for dinner nearby instead', effects:{money:-4, rel:+3}, response:'Same night out, way smaller dent in your account.'}},
+
+{id:'m13', emoji:'📈', kicker:'"Business Opportunity"', text:'A friend from church invites you to a "business seminar" that sounds suspiciously like a pyramid scheme.',
+  agree:{label:'Go, hear them out', effects:{money:-10, rel:-3}, response:'You buy the starter kit. The only person who profits is your friend\'s upline.', flags:['mlm_burned']},
+  decline:{label:'Decline politely', effects:{rel:-2, luck:+3}, response:'The friendship cools slightly. Your wallet stays warm.'}},
+
+{id:'m14', emoji:'🧾', kicker:'MyGov', text:'Tax time. MyGov asks you seventeen questions you don\'t understand in a language that is technically English.',
+  agree:{label:'Push through it yourself', effects:{money:+8, health:-3}, response:'You somehow file correctly. A small governmental miracle.'},
+  decline:{label:'Pay someone to do it for you', effects:{money:-6, health:+3}, response:'Worth every cent to never see the word "lodgement" again.'}},
+
+{id:'m15', emoji:'👕', kicker:'Wardrobe', text:'You need new clothes. Vinnies op-shop run, or cave to a fast-fashion online sale?',
+  agree:{label:'Vinnies op-shop mission', effects:{money:+4, luck:+3}, response:'You find a genuinely fire vintage jacket for $8. Thrift gods smile upon you.'},
+  decline:{label:'Fast fashion sale, one-click buy', effects:{money:-8}, response:'The package arrives in three days. The quality lasts about three washes.'}},
+
+/* ---------- HEALTH ---------- */
+{id:'h1', emoji:'😵', kicker:'Aftermath', text:'The all-nighter has caught up with you. You have a raging headache and a 2pm lecture.',
+  requires:['allnighter'],
+  agree:{label:'Push through the lecture', effects:{grades:+3, health:-8}, response:'You absorb roughly 12% of the content. The rest is a blur.'},
+  decline:{label:'Skip it, sleep instead', effects:{health:+10, grades:-3}, response:'Best decision you\'ve made all week, honestly.'}},
+
+{id:'h2', emoji:'🍜', kicker:'Budget Mode', text:"It's week 3 of the pay cycle and your account balance is... concerning. Instant noodles for the third day straight?",
+  agree:{label:'Noodles again, save the cash', effects:{money:+6, health:-6}, response:'Sodium levels: astronomical. Bank balance: marginally less tragic.'},
+  decline:{label:'Buy actual groceries', effects:{money:-8, health:+6}, response:'Vegetables. Remember those? A wild, expensive concept.'}},
+
+{id:'h3', emoji:'🕷️', kicker:'Share House Horror', text:'A huntsman spider the size of your hand appears on the laundry ceiling. Deal with it yourself?',
+  agree:{label:'Trap it under a cup, be brave', effects:{luck:+4, health:-2}, response:'Your hands shake the entire time. You are now the house hero.'},
+  decline:{label:'Scream and recruit a housemate', effects:{rel:+2, health:-1}, response:'Teamwork makes the spider-relocation dream work.'}},
+
+{id:'h4', emoji:'🐦', kicker:'Swooping Season', text:'A magpie has claimed the path to your lecture hall as sacred territory. It is swooping season.',
+  agree:{label:'Sprint through, arms flailing', effects:{health:-4, luck:-2}, response:'You make it, but not before a very personal encounter with a beak.'},
+  decline:{label:'Take the 8-minute detour', effects:{health:+2, grades:-1}, response:'Longer walk, zero head trauma. The bird wins this round.'}},
+
+{id:'h5', emoji:'🏖️', kicker:'Bondi Beach', text:"Perfect beach day at Bondi. You forgot sunscreen at home. Send it anyway?",
+  agree:{label:'Send it, no sunscreen', effects:{health:-8, luck:+2}, response:'You are now the colour of a Sushi Hub salmon roll. Worth the photos though.'},
+  decline:{label:'Buy overpriced servo sunscreen first', effects:{money:-6, health:+4}, response:'$24 for sunscreen at the servo. Highway robbery. Skin: protected.'}},
+
+{id:'h6', emoji:'🥤', kicker:'Exam Week', text:'You\'ve had four energy drinks today and it is only 2pm. One more to push through revision?',
+  agree:{label:'One more energy drink', effects:{grades:+4, health:-9}, response:'Your heart is doing something it probably shouldn\'t. Notes are, however, thorough.'},
+  decline:{label:'Switch to water, take a walk', effects:{health:+6, grades:-2}, response:'Wild concept: hydration. You feel almost human again.'}},
+
+{id:'h7', emoji:'💪', kicker:'New Sem, New Me', text:'You impulsively sign up for a gym membership after watching one too many fitness reels.',
+  agree:{label:'Sign up, commit to the bit', effects:{money:-8, health:+9}, response:'Week one: unstoppable. Week four: unclear, but the membership is paid.'},
+  decline:{label:'Save the money, "start Monday"', effects:{money:+3, health:-2}, response:'Monday has still not arrived. It may never arrive.'}},
+
+{id:'h8', emoji:'🤧', kicker:'Share House Plague', text:'One housemate got sick. Now two more are coughing. It is only a matter of time.',
+  agree:{label:'Power through, you feel fine (for now)', effects:{health:-7}, response:'Narrator: they did not, in fact, feel fine for long.'},
+  decline:{label:'Isolate, mask up, vitamin C everything', effects:{health:+5, rel:-1}, response:'Housemates call you dramatic. You remain plague-free. Worth it.'}},
+
+{id:'h9', emoji:'🧠', kicker:'Uni Wellbeing', text:'The uni offers free counselling sessions. You\'ve been feeling pretty overwhelmed lately. Book one?',
+  agree:{label:'Book a session', effects:{health:+8, luck:+2}, response:'Turns out talking to someone helps. Groundbreaking, apparently.'},
+  decline:{label:"You're fine, don't need it", effects:{health:-3}, response:'You are, in fact, not entirely fine. But noted, moving on.'}},
+
+{id:'h10', emoji:'🍵', kicker:'Matcha Era', text:'You\'ve had three matcha lattes today because they are "basically healthy." A fourth beckons.',
+  agree:{label:'One more matcha', effects:{money:-6, health:-2, luck:+2}, response:'Your heart rate and your aesthetic are both elevated.'},
+  decline:{label:'Switch to actual water', effects:{money:+2, health:+3}, response:'Revolutionary. Free. Somehow less satisfying on camera.'}},
+
+{id:'h11', emoji:'🎧', kicker:'3 AM', text:'Ranked Valorant match is 2-2, map point, and it is 3am on a school night.',
+  requires:['valorant_path'],
+  agree:{label:'Finish the match', effects:{health:-8, luck:+3}, response:'You win. Ace on the last round. Tomorrow-you will pay dearly for this.'},
+  decline:{label:'Dodge, go to sleep', effects:{health:+7, luck:-2}, response:'Rank stays the same. So does your ability to function tomorrow.'}},
+
+{id:'h12', emoji:'🏥', kicker:'OSHC', text:'You\'ve had a nagging cough for two weeks and completely forgot to book that OSHC-covered GP appointment.',
+  agree:{label:'Finally book the appointment', effects:{money:-2, health:+9}, response:'Turns out it was nothing serious. The peace of mind was priceless anyway.'},
+  decline:{label:'It\'ll go away eventually, probably', effects:{health:-6}, response:'It does not, in fact, go away eventually.'}},
+
+/* ---------- RELATIONSHIPS ---------- */
+{id:'r1', emoji:'💘', kicker:'Dating App', text:'You match with someone cute on a dating app. They suggest meeting up this weekend.',
+  agree:{label:'Say yes, plan the date', effects:{rel:+6, luck:+2}, response:'Butterflies activated. A date is officially on the books.', flags:['dating_path']},
+  decline:{label:'Leave them on read, overthink it', effects:{rel:-3}, response:'You reread the chat four times and still don\'t reply. Iconic paralysis.'}},
+
+{id:'r2', emoji:'🍣', kicker:'First Date', text:'For the first date, they suggest Sushi Hub. Affordable, effective, slightly unromantic. Agree to the plan?',
+  requires:['dating_path'],
+  agree:{label:'Sushi Hub it is', effects:{rel:+7, money:-4}, response:'$1.80 plates and genuine chemistry. A modern Sydney love story.', flags:['sushihub_date']},
+  decline:{label:'Suggest somewhere fancier instead', effects:{rel:-2, money:-10}, response:'Fancier, pricier, and somehow less fun than the conveyor belt would\'ve been.'}},
+
+{id:'r3', emoji:'📞', kicker:'Video Call Home', text:'Mum video calls and, three minutes in, casually asks when you\'re bringing home "a partner" to meet the family.',
+  agree:{label:'Play along, laugh it off', effects:{rel:+3, luck:+1}, response:'You dodge the question with a joke. She is not fooled, but lets it slide.'},
+  decline:{label:'Change the subject fast', effects:{rel:-2}, response:'She notices the deflection immediately. Mothers always do.'}},
+
+{id:'r4', emoji:'🍽️', kicker:'Share House', text:'The sink has had the same three dishes in it for four days. Nobody is claiming them. Say something?',
+  agree:{label:'Post in the group chat', effects:{rel:-3, health:+3}, response:'The dishes get washed. The group chat vibe is now Slightly Tense.'},
+  decline:{label:'Just wash them yourself, again', effects:{health:-2, rel:+1}, response:'Peace preserved. Resentment quietly logged for later.'}},
+
+{id:'r5', emoji:'💬', kicker:'Bestie Drama', text:'Your best friend vague-posts something clearly about you on their story. Address it directly?',
+  agree:{label:'Text them, sort it out', effects:{rel:+6}, response:'Turns out it was a misunderstanding. Relief, and a slightly awkward group hug.'},
+  decline:{label:'Vague-post back, let it simmer', effects:{rel:-8}, response:'Now it\'s a whole Situation. The group chat is picking sides.'}},
+
+{id:'r6', emoji:'📱', kicker:'2 AM', text:'Your ex texts "you up?" at 2am. No context. No shame.',
+  agree:{label:'Reply', effects:{rel:-4, luck:-2}, response:'You already know how this movie ends. You watch it anyway.'},
+  decline:{label:'Leave them on read forever', effects:{rel:+3, luck:+3}, response:'Growth. Actual, real growth. Past-you would be proud.'}},
+
+{id:'r7', emoji:'🕹️', kicker:'Discord Drama', text:'A Discord server you mod is imploding over a banning decision. Weigh in publicly?',
+  requires:['valorant_path'],
+  agree:{label:'Post your ruling publicly', effects:{rel:-3, luck:+2}, response:'Half the server agrees. The other half makes a splinter server out of spite.'},
+  decline:{label:'Handle it quietly in DMs', effects:{rel:+3}, response:'Drama defused with zero public spectacle. Diplomatic king/queen behaviour.'}},
+
+{id:'r8', emoji:'🎉', kicker:'Uni Club Social', text:'The Vietnamese Students\' Association is hosting a social night to make friends. You know nobody there.',
+  agree:{label:'Go alone, brave the small talk', effects:{rel:+9, luck:+2}, response:'You leave with three new friends and a group chat invite. Worth the awkward entrance.'},
+  decline:{label:'Stay in, it\'s too intimidating', effects:{rel:-2, health:+1}, response:'A cosy night in. Also a missed connection you\'ll wonder about later.'}},
+
+{id:'r9', emoji:'🎤', kicker:'Karaoke Night', text:'Coursemates drag you to karaoke in Haymarket. You are, objectively, not a singer.',
+  agree:{label:'Sing anyway, no shame', effects:{rel:+7, luck:+2}, response:'Your rendition is chaotic. Everyone screams the chorus with you anyway. Iconic night.'},
+  decline:{label:'Just cheer from the couch', effects:{rel:-1}, response:'Safe. Slightly boring. You will regret this by tomorrow.'}},
+
+{id:'r10', emoji:'💭', kicker:'Bad Timing', text:'Your partner wants to have "a serious talk about us" the night before your biggest exam.',
+  agree:{label:'Talk now, get it over with', effects:{rel:+5, grades:-6}, response:'The relationship is stronger. Your exam prep is, unfortunately, not.'},
+  decline:{label:'Ask to postpone until after exams', effects:{grades:+3, rel:-4}, response:'They understand, but you can feel the mild hurt through the phone screen.'}},
+
+{id:'r11', emoji:'🍲', kicker:'Meeting The Parents', text:"Your partner invites you to a family dinner. Their parents are famously intense.",
+  agree:{label:'Go, bring a thoughtful gift', effects:{rel:+9, money:-6}, response:'You survive the interrogation. Their mum calls you "polite." Huge win.'},
+  decline:{label:'Make an excuse, delay it', effects:{rel:-5}, response:'They\'re visibly disappointed. This will come up again. It always does.'}},
+
+{id:'r12', emoji:'💸', kicker:'Awkward Ask', text:'A friend asks to borrow $100 "just till payday." You remember the last loan you never got back.',
+  agree:{label:'Lend it anyway', effects:{money:-12, rel:+4}, response:'You lend it. Somewhere, a small part of you already knows how this ends.'},
+  decline:{label:'Say you\'re tight this month', effects:{rel:-4, money:+2}, response:'Awkward silence in the chat. Your wallet, at least, is safe.'}},
+
+{id:'r13', emoji:'🛍️', kicker:'Broadway Shopping Centre', text:'You run into your ex at Broadway with their new partner. Full eye contact achieved.',
+  agree:{label:'Walk over, say hi like an adult', effects:{rel:+3, luck:+2}, response:'Painfully mature small talk ensues. You feel weirdly proud of yourself after.'},
+  decline:{label:'Duck into Coles and hide', effects:{luck:-2}, response:'You spend four minutes examining cereal boxes you\'ll never buy.'}},
+
+{id:'r14', emoji:'🌏', kicker:'Long Distance', text:'Your partner back home is 4 hours ahead. Video call now (their midnight) or wait til tomorrow?',
+  agree:{label:'Call now, keep them up', effects:{rel:+6, health:-3}, response:'A groggy but sweet call. You both fall asleep mid-sentence. Cute, honestly.'},
+  decline:{label:'Text goodnight, call tomorrow', effects:{rel:-2, health:+3}, response:'Practical. Also a little lonely. Time zones are undefeated villains.'}},
+
+{id:'r15', emoji:'👻', kicker:'Ghosted', text:'The Sushi Hub date went great, or so you thought. Radio silence for five days now.',
+  requires:['sushihub_date'],
+  agree:{label:'Send one more text, closure or bust', effects:{rel:-3, luck:+2}, response:'No reply. But at least you know for sure, and can stop refreshing your phone.'},
+  decline:{label:'Let it go silently', effects:{rel:-5}, response:'You never find out what happened. The mystery haunts your group chat for weeks.'}},
+
+/* ---------- LUCK / SPIRITUAL ---------- */
+{id:'l1', emoji:'🧧', kicker:'Chinatown', text:'A stall in Haymarket sells "genuine lucky charms." $5 each, suspiciously mass-produced.',
+  agree:{label:'Buy one', effects:{money:-5, luck:+6}, response:'Placebo or not, you feel unreasonably optimistic for the rest of the day.'},
+  decline:{label:'Skip it, save the $5', effects:{money:+1}, response:'You keep your $5 and your skepticism intact.'}},
+
+{id:'l2', emoji:'🔮', kicker:'Horoscope App', text:'Your horoscope app warns: "avoid major decisions today." You have a major decision to make today.',
+  agree:{label:'Postpone the decision', effects:{luck:+4, grades:-2}, response:'The universe (or an app made by a stranger) is obeyed. Deadline creeps closer.'},
+  decline:{label:'Ignore it, decide anyway', effects:{luck:-3, grades:+3}, response:'The decision turns out fine. The app was, once again, probably just guessing.'}},
+
+{id:'l3', emoji:'🪞', kicker:'Bad Omen', text:'You accidentally knock a mirror off the wall. It doesn\'t break, but the vibes feel off for the day.',
+  agree:{label:'Do a little "cleansing" ritual anyway', effects:{luck:+5}, response:'You burn some incense and feel dramatically better. Science? No. Vibes? Yes.'},
+  decline:{label:'Shrug it off, it\'s just a mirror', effects:{luck:-2}, response:'Probably nothing. Definitely nothing. You stub your toe twice that day.'}},
+
+{id:'l4', emoji:'🕯️', kicker:'Exam Eve', text:'Your roommate insists on burning incense "for good luck" the night before your exam.',
+  agree:{label:'Let them, light one too', effects:{luck:+5, health:-1}, response:'The room smells like sandalwood and quiet hope. You sleep surprisingly well.'},
+  decline:{label:'Politely ask them to stop, allergies', effects:{luck:-1, health:+2}, response:'No sneezing tonight. Slightly less spiritually covered, but you can breathe.'}},
+
+{id:'l5', emoji:'🧨', kicker:'Tet', text:'A Vietnamese friend gives you a red envelope for Tet "for luck," half-joking that you have to spend it fast.',
+  agree:{label:'Spend it immediately as instructed', effects:{money:+5, luck:+6}, response:'You buy bubble tea with your lucky money. Tradition, technically, honoured.'},
+  decline:{label:'Save it instead, break tradition', effects:{money:+8, luck:-3}, response:'Practical. Your friend calls you a "luck-blocker" affectionately.'}},
+
+{id:'l6', emoji:'🐈‍⬛', kicker:'Bad Sign?', text:'A black cat crosses your path right outside the lecture theatre. You pause at the door.',
+  agree:{label:'Take the long way around', effects:{luck:+3, grades:-1}, response:'You arrive two minutes late but feel spiritually protected. Fair trade.'},
+  decline:{label:'Walk straight through, it\'s just a cat', effects:{luck:-2, grades:+1}, response:'You make it in on time. The cat, unbothered, licks its paw.'}},
+
+{id:'l7', emoji:'📿', kicker:'Video Call', text:'Your grandmother insists on a video call with "a fortune teller back home" to check on your semester.',
+  agree:{label:'Sit through the reading', effects:{luck:+7, health:-1}, response:'She says you\'ll face a "small obstacle involving food." You immediately think of Sushi Hub.'},
+  decline:{label:'Politely dodge the call', effects:{luck:-3, rel:-2}, response:'Grandma is unimpressed. The fortune teller remains, tragically, unconsulted.'}},
+
+{id:'l8', emoji:'🛋️', kicker:'Feng Shui', text:'A trending video insists your desk facing the door is "blocking your academic luck." Rearrange your room?',
+  agree:{label:'Rearrange everything tonight', effects:{luck:+5, health:-2}, response:'Your back hurts from moving furniture at 11pm, but the desk now faces a "power position."'},
+  decline:{label:'Leave it, it\'s just a trend', effects:{luck:-1}, response:'Your desk stays put. Your grades remain unaffected by feng shui either way, probably.'}},
+
+{id:'l9', emoji:'🃏', kicker:'Market Stall', text:'A friend drags you to a tarot reader at the Glebe markets. "Just for fun," they say.',
+  agree:{label:'Get a reading', effects:{money:-8, luck:+8}, response:'She pulls The Tower, then immediately reassures you it\'s "actually a good card, don\'t worry."'},
+  decline:{label:'Wait outside, skip it', effects:{money:+2, luck:-1}, response:'You people-watch instead. Also a form of divination, arguably.'}},
+
+{id:'l10', emoji:'💵', kicker:'Lucky Find', text:'You spot a crumpled $20 note on the footpath. No one around to claim it.',
+  agree:{label:'Pocket it, finders keepers', effects:{money:+8, luck:+3}, response:'A small win from the universe. You immediately spend it on bubble tea.'},
+  decline:{label:'Hand it to a nearby shopkeeper', effects:{luck:+5, money:-1}, response:'Karmically sound. Financially, you remain exactly as broke as before.'}},
+
+{id:'l11', emoji:'✨', kicker:'11:11', text:'It\'s 11:11 and your phone is right in front of you. Everyone online is making a wish.',
+  agree:{label:'Make a wish, obviously', effects:{luck:+4}, response:'You wish for good grades. Statistically dubious, spiritually satisfying.'},
+  decline:{label:'It\'s a coincidence, ignore it', effects:{luck:-1, grades:+1}, response:'You keep studying instead. Efficient, if a little joyless.'}},
+
+{id:'l12', emoji:'🪐', kicker:'Mercury Retrograde', text:'Your phone glitches, your bus is late, and your friend swears "it\'s mercury retrograde, don\'t sign anything important."',
+  agree:{label:'Delay signing that lease renewal', effects:{luck:+4, money:-3}, response:'Astrologically cautious. Your landlord is mildly annoyed by the delay.'},
+  decline:{label:'Sign it anyway, stars can wait', effects:{luck:-2, money:+2}, response:'Nothing bad happens. Mercury, it turns out, does not care about your lease.'}},
+
+/* ---------- FOOD SPOTS (SYDNEY) ---------- */
+{id:'f1', emoji:'🍣', kicker:'Sushi Hub', text:'It\'s $1.80-plate night at Sushi Hub and the conveyor belt is fully loaded. Grab way more plates than you need?',
+  agree:{label:'Stack the plates high', effects:{money:-8, health:-2, luck:+2}, response:'You leave with a tower of 14 empty plates and zero regrets. A true Sydney student ritual.'},
+  decline:{label:'Order sensibly, six plates max', effects:{money:-3, health:+2}, response:'Disciplined. Slightly less fun, arguably the smarter financial call.'}},
+
+{id:'f2', emoji:'🧋', kicker:'Molly Tea', text:'Your friend hypes up a new bubble tea spot called "Molly Tea." (It\'s just milk tea. Everyone makes the same joke about the name.)',
+  agree:{label:'Try the signature brown sugar boba', effects:{money:-6, luck:+3}, response:'Objectively elite boba. You immediately understand the hype and the confusing name.', flags:['molly_tea_fan']},
+  decline:{label:'Stick to your usual Gong Cha order', effects:{money:-3}, response:'Loyalty maintained. You will still hear about Molly Tea for the next two weeks.'}},
+
+{id:'f3', emoji:'🍲', kicker:"Mother Chu's", text:'A Vietnamese friend insists Mother Chu\'s in Haymarket has "the only real bún bò huế in Sydney." Trust them?',
+  agree:{label:'Order the bún bò huế', effects:{money:-5, rel:+5, health:+3}, response:'They were right. You text your mum a photo. She replies "not bad" — high praise.'},
+  decline:{label:'Play it safe with phở instead', effects:{money:-4, health:+2}, response:'Reliable, comforting, zero regrets — just less of a story to tell.'}},
+
+{id:'f4', emoji:'🍗', kicker:"Belle's Hot Chicken", text:'Belle\'s Hot Chicken has a "Belle\'s Reaper" spice level. Your friends dare you to order it.',
+  agree:{label:'Order the Reaper level', effects:{health:-6, rel:+5, luck:+2}, response:'You cannot feel your face for twenty minutes. Legendary status achieved among friends.'},
+  decline:{label:'Order classic "hot", not "reaper"', effects:{health:+1, rel:-1}, response:'A wise, tongue-preserving decision. Your friends call you soft. Correctly.'}},
+
+{id:'f5', emoji:'🥡', kicker:'Chatswood Chase', text:'Vietnamese friends invite you to the Chatswood food court for an "authentic" catch-up over cơm tấm.',
+  agree:{label:'Meet them, order cơm tấm', effects:{rel:+6, money:-4}, response:'Broken rice, grilled pork, and good company. A near-perfect Tuesday.'},
+  decline:{label:"Too far, stay local instead", effects:{rel:-3, money:+1}, response:'You save the train fare. You also miss out on genuinely excellent pork chop.'}},
+
+{id:'f6', emoji:'🥟', kicker:'Yum Cha', text:'Extended "uni family" invites you to yum cha in Chinatown, trolley carts and all. It gets expensive fast.',
+  agree:{label:'Go all in, order everything', effects:{money:-12, rel:+8}, response:'Har gow, char siu bao, egg tarts — the trolley never stops and neither does the bill.'},
+  decline:{label:'Order light, stick to essentials', effects:{money:-4, rel:+2}, response:'You leave slightly hungry but financially unscathed. A rare balance.'}},
+
+{id:'f7', emoji:'🍜', kicker:'Bankstown', text:'A family friend insists on taking you all the way to Bankstown for "the best phở in Sydney, no debate."',
+  agree:{label:'Make the trip out', effects:{rel:+6, health:+4, money:-3}, response:'The broth alone justifies the 45-minute train ride. No notes.'},
+  decline:{label:'Suggest somewhere closer to uni', effects:{rel:-3}, response:'Convenient, but you\'ll be hearing about "the real Bankstown phở" for weeks.'}},
+
+{id:'f8', emoji:'🌯', kicker:'On The Go', text:'Ten minutes between classes and you\'re starving. Guzman y Gomez burrito, queue and all?',
+  agree:{label:'Queue for the burrito', effects:{money:-4, health:+2, grades:-1}, response:'You inhale it walking to class. Worth every second of the queue.'},
+  decline:{label:'Skip lunch, push through hungry', effects:{health:-4, money:+2}, response:'You regret this by 2pm when your stomach starts staging a protest.'}},
+
+{id:'f9', emoji:'🫓', kicker:'Mamak', text:'The Mamak queue in the city wraps around the corner, as always. Wait 40 minutes for roti canai?',
+  agree:{label:'Queue it out', effects:{money:-6, health:+2, luck:+2}, response:'The roti is worth the wait, as it always mysteriously is.'},
+  decline:{label:'Find a shorter queue elsewhere', effects:{money:-4}, response:'Faster, fine, forgettable. The Mamak craving will return within the week.'}},
+
+{id:'f10', emoji:'🧋', kicker:'Boba Queue', text:'A new Mixue has opened and the queue is absurdly, almost comically, long for $2 soft serve.',
+  agree:{label:'Join the queue anyway', effects:{money:-2, luck:+3, health:-1}, response:'The cone was fine. The 25-minute wait for it was, somehow, a whole personality trait.'},
+  decline:{label:'Not today, walk past', effects:{money:+1}, response:'A rare display of restraint. The queue is still there tomorrow. It is always there.'}},
+
+{id:'f11', emoji:'🍽️', kicker:'Eating Out (Again)', text:'You\'ve eaten out five nights this week. Groceries are sitting untouched in the fridge, going soft.',
+  agree:{label:'Eat out again, cook tomorrow (maybe)', effects:{money:-8, health:-2, rel:+2}, response:'Delicious. Also your bank app has started sending you "spending insight" emails unprompted.'},
+  decline:{label:'Finally cook the sad fridge vegetables', effects:{money:+5, health:+4}, response:'A slightly wilted stir-fry. Your wallet and your fridge both breathe a sigh of relief.'}},
+
+{id:'f12', emoji:'🛒', kicker:'Cabramatta', text:'A grocery run to Cabramatta market promises cheaper produce than the closer Coles — if you\'re willing to travel.',
+  agree:{label:'Make the trip for cheaper groceries', effects:{money:+6, health:+2}, response:'Fresher, cheaper, and you pick up snacks you haven\'t seen since you left home.'},
+  decline:{label:'Just go to the closer Coles', effects:{money:-4}, response:'Convenient. Also somehow $15 more expensive for the exact same basket.'}},
+
+/* ---------- GAMING / DIGITAL TRENDS ---------- */
+{id:'v1', emoji:'🎮', kicker:'Ranked Grind', text:'You\'re one win away from Immortal rank in Valorant. It\'s also 11pm on a weeknight.',
+  requires:['valorant_path'], excludes:['valorant_ended'],
+  agree:{label:'Queue one more ranked game', effects:{health:-5, grades:-3, luck:+3}, response:'You hit Immortal. The lecture tomorrow will not remember this achievement fondly.', flags:['immortal_rank']},
+  decline:{label:'Log off, rank can wait', effects:{health:+4, grades:+2}, response:'Mature. Responsible. Deeply unsatisfying in the moment.'}},
+
+{id:'v2', emoji:'😤', kicker:'Rage Quit', text:'Your ranked teammate is int-feeding on purpose and typing insults in all-chat. Report and mute, or clap back?',
+  requires:['valorant_path'],
+  agree:{label:'Clap back in all-chat', effects:{rel:-2, luck:-2}, response:'A war of words breaks out. You win the roast. You lose the game.'},
+  decline:{label:'Mute, report, move on', effects:{luck:+2, health:+1}, response:'Peaceful. Efficient. The report probably vanishes into the void, but you feel better.'}},
+
+{id:'v3', emoji:'🏆', kicker:'LAN Opportunity', text:'A local Valorant tournament with real prize money is happening in the city. Your team wants to enter.',
+  requires:['valorant_path','immortal_rank'],
+  agree:{label:'Enter the tournament', effects:{money:+20, grades:-6, luck:+8}, response:'Your team wins the bracket. A tiny local esports scene now knows your name.', flags:['esports_star'], next:'v9'},
+  decline:{label:'Sit this one out, focus on uni', effects:{grades:+5, luck:-3}, response:'Probably the responsible call. You still refresh the results all weekend.', flags:['valorant_ended']}},
+
+{id:'v4', emoji:'🎲', kicker:'Gacha', text:'A new Genshin Impact banner drops featuring a character you\'ve wanted for months. Pity is close.',
+  agree:{label:'Pull for the character', effects:{money:-10, luck:+4}, response:'You get them on the last pull before hard pity. The relief is almost spiritual.'},
+  decline:{label:'Save primogems, resist temptation', effects:{money:+3, luck:-2}, response:'Financially sound. You will regret it the second the banner reruns... in two years.'}},
+
+{id:'v5', emoji:'⚔️', kicker:'One More Game', text:'A League of Legends ranked game goes to 55 minutes and it is now 2am on a Tuesday.',
+  agree:{label:'Finish the game, no surrender', effects:{health:-7, grades:-2, rel:-1}, response:'Baron steal, pentakill, victory. Also your 9am tute starts in six hours.'},
+  decline:{label:'Surrender at 20, cut losses', effects:{health:+4, grades:+1}, response:'A rare display of restraint from someone who queued at midnight in the first place.'}},
+
+{id:'v6', emoji:'📚', kicker:'"Study Group"', text:'The Discord "study group" call has had zero studying happen and heavy Among Us energy for two hours.',
+  agree:{label:'Keep playing, studying can wait', effects:{grades:-4, rel:+5}, response:'Genuinely one of the funniest nights of the semester. Studying: still zero.'},
+  decline:{label:'Actually pivot to studying', effects:{grades:+5, rel:-2}, response:'You become the group\'s designated Responsible Friend. An unpaid, thankless role.'}},
+
+{id:'v7', emoji:'🔴', kicker:'TikTok Live', text:'You go live on TikTok while gaming and people start sending small gifts. Keep streaming past midnight to chase more?',
+  agree:{label:'Keep streaming for gifts', effects:{money:+6, health:-6}, response:'You make $14 in virtual roses and lose four hours of sleep. The math is not mathing.'},
+  decline:{label:'Wrap up, go to bed', effects:{health:+4, money:-1}, response:'The stream ends early. Your 23 viewers, somehow, understand.'}},
+
+{id:'v8', emoji:'🪑', kicker:'Gaming Chair', text:'A "professional gaming chair" with RGB lighting goes on sale, Afterpay eligible, obviously.',
+  agree:{label:'Buy the chair', effects:{money:-14, health:+3, luck:+2}, response:'Your back thanks you. Your bank account does not.'},
+  decline:{label:'Stick with the desk chair', effects:{money:+2, health:-1}, response:'Your spine files a formal complaint. Your wallet is thrilled.'}},
+
+{id:'v9', emoji:'🌟', kicker:'Scouted', text:'After the tournament win, a semi-pro esports org DMs asking if you want to trial for their roster.',
+  requires:['esports_star'],
+  agree:{label:'Trial for the roster', effects:{money:+15, grades:-10, luck:+10}, response:'You make the roster. Deferring a semester suddenly feels like a real, terrifying option.', flags:['esports_pro']},
+  decline:{label:'Thank them, stay focused on your degree', effects:{grades:+6, luck:-2}, response:'A very mature no. Some small part of you will always wonder "what if."'}},
+
+{id:'v10', emoji:'📶', kicker:'NOOO', text:'The house wifi drops at match point in ranked. Router blinking mockingly at you across the room.',
+  agree:{label:'Scream into a pillow, reset router', effects:{health:-3, luck:-2}, response:'By the time wifi returns, the match has auto-forfeited. A very specific kind of grief.'},
+  decline:{label:'Laugh it off, touch grass instead', effects:{health:+5, luck:+2}, response:'You go for a walk. The sun is out. It is, annoyingly, kind of nice.'}},
+
+/* ---------- VIETNAM / FAMILY / DIASPORA TRENDS ---------- */
+{id:'vn1', emoji:'📱', kicker:'Family Group Chat', text:'A relative reposts a scary "du học sinh" (international student) horror story in the family group chat, tagging you with 😨.',
+  agree:{label:'Reply reassuring everyone you\'re fine', effects:{rel:+5}, response:'The group chat calms down. For now. It will happen again next week with a new article.'},
+  decline:{label:'Leave it on read, deal with it later', effects:{rel:-4, luck:-1}, response:'Seventeen worried voice messages arrive by dinner time.'}},
+
+{id:'vn2', emoji:'🧧', kicker:'Tết Remittance', text:'Tết is approaching and there\'s a quiet expectation you\'ll send lì xì money home to younger cousins, even from overseas.',
+  agree:{label:'Send lì xì to the cousins', effects:{money:-10, rel:+8, luck:+4}, response:'The cousins send back a chorus of overjoyed voice messages. Tradition: honoured.'},
+  decline:{label:'Skip it this year, too tight', effects:{money:+4, rel:-4}, response:'Understandable, but Grandma mentions it "just as an observation" for the next month.'}},
+
+{id:'vn3', emoji:'🍜', kicker:'Sinh Viên Nghèo', text:'You\'ve fully embraced the "poor student" (sinh viên nghèo) aesthetic — instant noodles, thrifted clothes, the whole bit.',
+  agree:{label:'Lean into it, own the aesthetic', effects:{money:+6, luck:+2}, response:'Your budget is thriving. Your noodle-based diet is, medically, questionable.'},
+  decline:{label:'Splurge a little, you deserve it', effects:{money:-8, health:+3}, response:'A nice meal for once. The "nghèo" aesthetic takes a brief, well-earned holiday.'}},
+
+{id:'vn4', emoji:'📸', kicker:'Content Era', text:'You consider posting a "day in my life as a du học sinh in Sydney" video for clout on Xiaohongshu/Threads.',
+  agree:{label:'Film and post it', effects:{luck:+5, rel:+2}, response:'It does surprisingly well. Distant relatives you forgot existed start commenting.'},
+  decline:{label:'Keep your life private', effects:{luck:-1}, response:'No clout gained. No relatives commenting weird things on your content either. Fair trade.'}},
+
+{id:'vn5', emoji:'🎁', kicker:'"Mua Giùm"', text:'A relative sends a long list of Australian vitamins and skincare to "mua giùm" (buy on their behalf) before you next visit.',
+  agree:{label:'Buy the whole list', effects:{money:-15, rel:+7}, response:'Your suitcase is now 40% Swisse vitamins. Family goodwill: maximised.'},
+  decline:{label:'Say you\'re too busy this time', effects:{rel:-5, money:+3}, response:'Understandable, but "too busy" will be gently mentioned at every family call from now on.'}},
+
+{id:'vn6', emoji:'✈️', kicker:'Fly Home for Tết?', text:'Flights home for Tết are extortionate this year, but it might be your only chance to see family before finals eat your life.',
+  agree:{label:'Book the flight home', effects:{money:-20, rel:+10, health:+4}, response:'Worth every cent the second you hug your family at arrivals. Bank balance: sacrificed happily.'},
+  decline:{label:'Stay, save the money, video call instead', effects:{money:+6, rel:-6}, response:'Financially smart. Emotionally, the video call cuts out right as everyone starts crying.'}},
+
+{id:'vn7', emoji:'💰', kicker:'Old Classmate', text:'An old classmate from home messages you on Zalo about a "guaranteed" investment app everyone back home is apparently using.',
+  requires:['crypto_scammed'],
+  agree:{label:'Try it again, surely this one is legit', effects:{money:-15, luck:-8}, response:'It was not, in fact, legit. You have now been scammed twice by the same energy, different app.'},
+  decline:{label:'Hard pass this time', effects:{luck:+6}, response:'Lesson learned the first time actually sticks. Growth, real growth.'}},
+
+{id:'vn8', emoji:'🎶', kicker:'Quẩy Night', text:'A group of Vietnamese friends invite you out to "quẩy" — a big night out — the night before an assignment is due.',
+  agree:{label:'Go quẩy, deal with the assignment tomorrow', effects:{rel:+8, grades:-6, health:-3}, response:'Unreal night. The assignment gets written at 6am on pure adrenaline and regret.'},
+  decline:{label:'Stay in, finish the assignment', effects:{grades:+5, rel:-3}, response:'Responsible. The group chat photos the next day sting a little.'}},
+
+{id:'vn9', emoji:'📹', kicker:'Room Inspection', text:'Your parents ask for a full video tour of your room "to make sure you\'re living safely" (translation: not messy).',
+  agree:{label:'Clean up and give the tour', effects:{health:+2, rel:+6}, response:'You Marie Kondo your room in twenty panicked minutes. Parents: satisfied. You: exhausted.'},
+  decline:{label:'Just send old photos instead', effects:{rel:-3}, response:'They are not fooled. "Is that lighting from last year?" Mums always know.'}},
+
+{id:'vn10', emoji:'🏅', kicker:'Học Bổng Pressure', text:'Family keeps mentioning "con nhà người ta" (someone else\'s kid) who got a huge scholarship. The pressure is palpable.',
+  agree:{label:'Apply for every scholarship you can find', effects:{grades:+4, health:-4, money:+8}, response:'The applications are exhausting, but you land a partial scholarship. Family group chat: thrilled.'},
+  decline:{label:'Let the comment go, focus on your own pace', effects:{rel:-2, health:+3}, response:'Healthier boundary. "Con nhà người ta" remains, as always, undefeated in family chat lore.'}},
+
+/* ---------- GLOBAL / RANDOM TRENDS ---------- */
+{id:'t1', emoji:'🤖', kicker:'Deadline Crunch', text:'It\'s midnight, the essay is due at 9am, and ChatGPT is right there, offering to just... write it.',
+  agree:{label:'Let AI draft most of it', effects:{grades:-5, luck:-2}, response:'It reads suspiciously smooth. You gamble on Turnitin not noticing.', flags:['ai_essay']},
+  decline:{label:'Write it yourself, badly, at 3am', effects:{grades:+4, health:-6}, response:'Rough, but 100% authentically, tragically yours.'}},
+
+{id:'t2', emoji:'💬', kicker:'Ad Pop-up', text:'An ad for an "AI companion" app promises someone who will "always understand you." It\'s been a lonely week.',
+  agree:{label:'Download it, try it out', effects:{rel:-3, luck:+1}, response:'Weirdly comforting for about a day. Then deeply, deeply strange.'},
+  decline:{label:'Close the ad, text a real friend instead', effects:{rel:+5}, response:'A real, slightly chaotic conversation with an actual human. Underrated.'}},
+
+{id:'t3', emoji:'🪙', kicker:'Crypto Bro', text:'A guy in your tutorial won\'t stop talking about "the next big coin" and offers to let you in early.',
+  agree:{label:'Put in a small amount', effects:{money:-8, luck:-3}, response:'The coin does a "rug pull" within the week. You now know that term intimately.'},
+  decline:{label:'Politely change the subject', effects:{luck:+2}, response:'He is undeterred and pitches it to literally everyone else in the room instead.'}},
+
+{id:'t4', emoji:'🧠', kicker:'Brainrot', text:'Your younger cousin says something that is apparently slang, possibly "6-7," and stares at you expectantly for a reaction.',
+  agree:{label:'Pretend you understand completely', effects:{luck:+2, rel:+1}, response:'You nod sagely. You understood none of it. Respect is somehow maintained.'},
+  decline:{label:'Admit you have no idea what that means', effects:{rel:-1, luck:+1}, response:'Your cousin looks at you with the particular pity reserved for the terminally unc.'}},
+
+{id:'t5', emoji:'🦷', kicker:'Mewing', text:'A trending video insists that "mewing" (a tongue-posture technique) will fix your jawline in six weeks.',
+  agree:{label:'Commit to mewing daily', effects:{health:+2, luck:+2}, response:'Unclear if your jawline changed. You have, however, become weirdly aware of your tongue at all times.'},
+  decline:{label:'Ignore it, jawline stays as-is', effects:{luck:-1}, response:'You save the mental energy. Your jaw remains blissfully, un-selfconsciously normal.'}},
+
+{id:'t6', emoji:'🥤', kicker:'Restock Alert', text:'Your favourite drink cup brand just dropped a new limited colourway. The queue outside the store is already massive.',
+  agree:{label:'Queue up for the restock', effects:{money:-9, luck:+3}, response:'You get the last one in your size. A stranger nearby audibly gasps in defeat.'},
+  decline:{label:'Skip the hype, use your old cup', effects:{money:+2}, response:'Your existing cup works exactly the same. Wild concept, genuinely.'}},
+
+{id:'t7', emoji:'🧸', kicker:'Unboxing Addiction', text:'You\'ve bought six blind boxes this month chasing "the secret." Your desk is now a small plastic shrine.',
+  requires:['molly_tea_fan'],
+  agree:{label:'Buy just one more, you\'re close', effects:{money:-8, luck:+3}, response:'Still no secret. Your shelf, however, has never looked more aesthetically pleasing.'},
+  decline:{label:'Set a hard budget limit, stop', effects:{money:+3, luck:-1}, response:'Financially responsible. Emotionally, you still think about the secret rare sometimes.'}},
+
+{id:'t8', emoji:'💃', kicker:'Viral Dance', text:'Friends convince you to film a trending TikTok dance in the middle of the uni quad, peak-hour foot traffic and all.',
+  agree:{label:'Do the dance, film it', effects:{rel:+6, luck:+3}, response:'Mortifying in the moment, genuinely hilarious in the replay. Worth it.'},
+  decline:{label:'Film them instead, stay off camera', effects:{rel:-2}, response:'Safe from public embarrassment. Also visibly absent from a very fun memory.'}},
+
+{id:'t9', emoji:'🛒', kicker:'Self-Checkout', text:'The Woolworths self-checkout flags "unexpected item in bagging area" for the fourth time. A queue is forming behind you.',
+  agree:{label:'Fix it yourself, refuse to make eye contact', effects:{luck:-1, health:-1}, response:'You win, eventually. The queue behind you has aged visibly.'},
+  decline:{label:'Wave down staff immediately', effects:{luck:+1}, response:'Staff fixes it in four seconds flat. Pride: mildly bruised. Efficiency: restored.'}},
+
+{id:'t10', emoji:'🚋', kicker:'Opal Tap-Off', text:'You forget to tap off the Opal reader getting off the train, again. A fine notice risk looms.',
+  agree:{label:'Ignore it, hope for the best', effects:{money:-6, luck:-2}, response:'You get charged the maximum fare. A silent, expensive lesson in mindfulness.'},
+  decline:{label:'Chase down a reader on the platform', effects:{money:+2, health:-1}, response:'You sprint back through the barriers just in time. A minor, sweaty victory.'}},
+
+/* ---------- EXTRA AUSSIE LIFE ---------- */
+{id:'a1', emoji:'⛴️', kicker:'Manly Ferry', text:'Visiting friends want the "iconic" Manly Ferry experience. The harbour looks a little choppy today.',
+  agree:{label:'Go anyway, sit on the top deck', effects:{rel:+5, health:-3}, response:'Incredible views. Also you regret the top deck decision by the halfway point.'},
+  decline:{label:'Suggest the aquarium instead', effects:{rel:-2, health:+2}, response:'Dry land, fewer regrets, marginally less iconic photos.'}},
+
+{id:'a2', emoji:'🧺', kicker:'Laundry Surprise', text:'You open the washing machine and something with eight legs skitters out. Deal with laundry day anyway?',
+  agree:{label:'Power through, do the laundry', effects:{health:-2, luck:-1}, response:'Clean clothes acquired. Your heart rate has not fully recovered.'},
+  decline:{label:'Nope. Laundry can wait indefinitely', effects:{health:+1, money:-2}, response:'You buy a new t-shirt instead of doing laundry. A valid, if pricey, coping strategy.'}},
+
+{id:'a3', emoji:'☕', kicker:'Barista Shift', text:'Your casual job as a barista asks you to attempt latte art on a rush-hour order. Try it live?',
+  agree:{label:'Attempt the latte art', effects:{luck:+2, rel:+2}, response:'It vaguely resembles a heart, maybe a leaf. The customer is polite about it either way.'},
+  decline:{label:'Keep it simple, no art today', effects:{luck:-1}, response:'Efficient and unremarkable. Nobody complains, nobody\'s impressed.'}},
+
+{id:'a4', emoji:'🍺', kicker:'RSA', text:'A bar job offer requires an RSA (responsible service of alcohol) certificate, one weekend course away.',
+  agree:{label:'Do the RSA course', effects:{money:-5, grades:-1}, response:'A slightly boring Saturday, but now you\'re legally qualified to pour a beer.'},
+  decline:{label:'Skip it, job opportunity lost', effects:{money:+2}, response:'You keep your Saturday free. The job listing gets filled by someone else within a day.'}},
+
+{id:'a5', emoji:'🚗', kicker:'Learner\'s Test', text:'Your driving test is booked and you\'ve barely practiced parallel parking. Reschedule, or wing it?',
+  agree:{label:'Wing it, sit the test anyway', effects:{luck:+4, money:-3}, response:'You somehow pass. The examiner looks almost as surprised as you.'},
+  decline:{label:'Reschedule, practice more first', effects:{money:-4, grades:+1}, response:'Sensible. The rebooking fee stings, but your future parallel parks will thank you.'}},
+
+{id:'a6', emoji:'📋', kicker:'Visa Renewal', text:'Your student visa renewal paperwork is due and the online portal keeps timing out at 90% complete.',
+  agree:{label:'Stay up, keep retrying tonight', effects:{health:-5, luck:+3}, response:'It finally submits at 1:47am. You have never felt relief so specific and so intense.'},
+  decline:{label:'Try again fresh tomorrow morning', effects:{health:+3, luck:-2}, response:'A calmer approach. The portal, of course, works instantly the next morning, mockingly.'}},
+
+{id:'a7', emoji:'📝', kicker:'IELTS Retake', text:'Your IELTS score is 0.5 short of what a scholarship requires. Retake the whole exam?',
+  agree:{label:'Book the retake', effects:{money:-10, grades:+6}, response:'Weeks of practice tests pay off. The 0.5 point is earned, painfully, and secured.'},
+  decline:{label:'Look for scholarships without the requirement', effects:{money:+2, luck:-2}, response:'Fewer options, but also fewer band-descriptor nightmares. Trade accepted.'}},
+
+{id:'a8', emoji:'🔍', kicker:'Surprise Inspection', text:'The landlord announces a routine inspection tomorrow. The share house currently looks like a crime scene.',
+  agree:{label:'All-out emergency clean tonight', effects:{health:-4, rel:+4}, response:'The house transforms in three chaotic hours. Teamwork, powered entirely by panic.'},
+  decline:{label:'Just tidy your own room, ignore the rest', effects:{rel:-3}, response:'Your room passes. The shared kitchen does not. Housemates side-eye you at breakfast.'}}
+
+];
+
+/* ============================================================
+   SECTION 2: ENDINGS
+   ============================================================ */
+const ENDINGS = {
+  money:{
+    low:[
+      {emoji:'🛬', title:'Deported For Unpaid Fees', text:"Tuition arrears catch up with your visa status. You're on a one-way flight home, clutching a suitcase and a very stern letter from Home Affairs."},
+      {emoji:'🍜', title:'The Eternal Ramen Era', text:'You survive on $0, technically. A GoFundMe started by your housemates quietly, embarrassingly, goes viral for the wrong reasons.'}
+    ],
+    high:[
+      {emoji:'💹', title:'Accidental Tech Mogul', text:"A side-hustle spreadsheet spirals into an actual startup. You drop out to run it. Forbes 30 Under 30 calls. Your parents are still confused about what you actually do."},
+      {emoji:'🏦', title:'The Landlord Now', text:"Somehow, impossibly, you own property in Sydney before you own a degree. You become the very landlord you used to complain about."}
+    ]
+  },
+  grades:{
+    low:[
+      {emoji:'✈️', title:'Expelled, Wheels Up', text:'Academic misconduct meetings pile up. The university makes it official. You are on a flight home before finals even start, with a very awkward explanation ready for extended family.'},
+      {emoji:'📉', title:'Quietly Withdrawn', text:'You withdraw before it becomes an official expulsion. Technically your choice. Technically not really.'}
+    ],
+    high:[
+      {emoji:'🤖', title:'Valedictorian Burnout Bot', text:'A perfect GPA, a hollow soul, and a graduation speech you can barely remember writing. You top the cohort and immediately need a nap that lasts a full year.'},
+      {emoji:'🎓', title:'PhD By Accident', text:'Professors keep offering you "just one more opportunity" until, four years later, you\'re somehow a doctoral candidate who never meant to stay this long.'}
+    ]
+  },
+  health:{
+    low:[
+      {emoji:'🏥', title:'Medically Repatriated', text:"Burnout finally wins. A hospital stay turns into a medical repatriation. You spend your recovery on the couch back home, doom-scrolling your old Sydney photos."},
+      {emoji:'😵‍💫', title:'The Great Collapse', text:'You quite literally pass out in a lecture theatre. Uni support services step in. Semester: paused. Priorities: forcibly re-evaluated.'}
+    ],
+    high:[
+      {emoji:'💪', title:'Insufferable Wellness Influencer', text:"You optimised your health so hard you now only talk about protein intake, cold showers, and 5am routines. Your friends have started muting your stories."},
+      {emoji:'🧘', title:'Off-Grid Wellness Retreat', text:'You get so into self-care you defer your degree to run a meditation retreat in Byron Bay. Your parents are, at best, deeply confused.'}
+    ]
+  },
+  rel:{
+    low:[
+      {emoji:'🏝️', title:'Hermit Era, Activated', text:"Every friendship quietly fizzled. You've become the group chat's most-mentioned, least-responded-to member. Time to fly home to people who still pick up the phone."},
+      {emoji:'📵', title:'Ghost Mode: Permanent', text:'You ghosted everyone before they could ghost you. A defensible strategy. Also a very lonely graduation photo.'}
+    ],
+    high:[
+      {emoji:'💍', title:'Married At 20, Reality TV Bound', text:'You and your study buddy got engaged shockingly fast. A reality TV producer has already slid into your DMs wanting the whole story.'},
+      {emoji:'🎉', title:'Mayor Of Everyone\'s Group Chat', text:"You're in eleven different friend groups at once, beloved by all, exhausted by the sheer group-chat notification volume. Popularity, it turns out, has a battery cost."}
+    ]
+  },
+  luck:{
+    low:[
+      {emoji:'⛈️', title:'Cursed, Officially', text:'Every visa form gets rejected for no stated reason. Every bus is late. Every queue you join is the slow one. The universe has, inexplicably, blacklisted you.'},
+      {emoji:'🕳️', title:'The Unlucky Streak', text:'Small disasters compound endlessly until you just... go home. Sometimes the stars really do just say no.'}
+    ],
+    high:[
+      {emoji:'🔮', title:'Accidental Spiritual Guru', text:'Your uncanny good fortune goes viral. You now run a "manifestation" TikTok with two million followers and absolutely no idea how any of this happened.'},
+      {emoji:'🍀', title:'The Luckiest Person In Sydney', text:'You win a raffle, then another, then a share house lottery for the cheapest rent in the Inner West. People start following you around hoping it rubs off.'}
+    ]
+  }
+};
+
+// flag-based twist overrides — checked before the generic pool above
+const TWIST_ENDINGS = [
+  {flag:'esports_pro', stat:'money', dir:'high', emoji:'🏆', title:'Valorant Pro, Actual Millionaire', text:'The esports gamble paid off spectacularly. Riot Games contract signed, ESPN documentary crew currently in your share house kitchen filming a segment on "humble beginnings."'},
+  {flag:'dropship_king', stat:'money', dir:'high', emoji:'📦', title:'TikTok Shop Empire', text:'What started as forty boxes of phone cases under your bed is now a logistics company with an actual warehouse. Your uni cohort cannot believe it either.'},
+  {flag:'ai_essay', stat:'grades', dir:'high', emoji:'🤖', title:'Caught By Turnitin 6.0, Viral For It', text:'Your suspiciously perfect final GPA gets flagged retroactively by a new AI-detection sweep. The scandal goes semi-viral. You "graduate" under a cloud, and also somehow become a cautionary TikTok explainer.'},
+  {flag:'overworked_visa', stat:'money', dir:'high', emoji:'📋', title:'Compliance Audit, Then Cleared', text:'All those over-the-cap shifts finally trigger a visa compliance review. Nerve-wracking months follow — but the paperwork checks out, barely, and you\'re cleared with a hefty scare and a much fatter savings account.'},
+  {flag:'crypto_scammed', stat:'luck', dir:'low', emoji:'🪙', title:'Scammed Twice, Wiser Never', text:'Between the "amazing opportunity" and the classmate\'s app, your savings quietly evaporated into two separate scams. At least you have a very compelling cautionary story for the next new arrival.'}
+];
+
+/* ============================================================
+   SECTION 3: SOUND (WebAudio synthesised — no external files)
+   ============================================================ */
+let actx = null;
+function ensureAudio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+
+function tone(freq, dur, type='sine', vol=.18, delay=0, glide=0){
+  if(!state.soundOn || !actx) return;
+  const t0 = actx.currentTime + delay;
+  const osc = actx.createOscillator();
+  const gain = actx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+  if(glide) osc.frequency.linearRampToValueAtTime(freq+glide, t0+dur);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(vol, t0+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  osc.connect(gain); gain.connect(actx.destination);
+  osc.start(t0); osc.stop(t0+dur+0.05);
+}
+const SFX = {
+  click:()=>tone(720,.06,'square',.08),
+  tap:()=>tone(500,.05,'sine',.07),
+  gain:()=>{tone(660,.09,'triangle',.15); tone(880,.12,'triangle',.13,.08);},
+  lose:()=>{tone(220,.16,'sawtooth',.14); tone(160,.2,'sawtooth',.12,.09);},
+  swipeYes:()=>{tone(500,.08,'triangle',.14); tone(760,.1,'triangle',.12,.06);},
+  swipeNo:()=>{tone(340,.09,'sawtooth',.12); tone(240,.12,'sawtooth',.1,.06);},
+  gameover:()=>{tone(440,.2,'sine',.15); tone(330,.25,'sine',.13,.15); tone(220,.35,'sine',.12,.3);},
+  start:()=>{tone(440,.1,'triangle',.15); tone(660,.12,'triangle',.14,.1); tone(880,.16,'triangle',.13,.2);}
+};
+
+/* ambient background loop — gentle arpeggio, toggled with music */
+let bgLoopTimer = null;
+const BG_NOTES = [261.6,329.6,392.0,329.6, 293.7,349.2,440.0,349.2];
+let bgStep = 0;
+function startBgLoop(){
+  ensureAudio();
+  stopBgLoop();
+  bgLoopTimer = setInterval(()=>{
+    if(!state.soundOn) return;
+    tone(BG_NOTES[bgStep % BG_NOTES.length], .5, 'sine', .045);
+    bgStep++;
+  }, 650);
+}
+function stopBgLoop(){ if(bgLoopTimer){ clearInterval(bgLoopTimer); bgLoopTimer=null; } }
+
+/* ============================================================
+   SECTION 4: DOM REFS
+   ============================================================ */
+const $ = sel => document.querySelector(sel);
+const introScreen = $('#intro-screen');
+const gameScreen = $('#game-screen');
+const endingScreen = $('#ending-screen');
+const nameInput = $('#playerName');
+const startBtn = $('#startBtn');
+const soundToggle = $('#soundToggle');
+
+const cardEl = $('#card');
+const cardEmoji = $('#cardEmoji');
+const cardText = $('#cardText');
+const cardKicker = $('#cardKicker');
+const cardMeta = $('#cardMeta');
+const btnAgreeMain = $('#btnAgreeMain');
+const btnDeclineMain = $('#btnDeclineMain');
+const stampYes = $('#stampYes');
+const stampNo = $('#stampNo');
+const resultModal = $('#resultModal');
+const resultStamp = $('#resultStamp');
+const resultEmoji = $('#resultEmoji');
+const resultText = $('#resultText');
+const resultDeltas = $('#resultDeltas');
+const resultTimerFill = $('#resultTimerFill');
+const skipBtn = $('#skipBtn');
+const dayBadge = $('#dayBadge');
+const hudName = $('#hudName');
+const hudTag = $('#hudTag');
+const avatarInitial = $('#avatarInitial');
+const feedbackScreen = $('#feedback-screen');
+
+/* ============================================================
+   SECTION 5: FLOW — INTRO
+   ============================================================ */
+nameInput.addEventListener('input', ()=>{
+  startBtn.disabled = nameInput.value.trim().length === 0;
+});
+nameInput.addEventListener('keydown', e=>{ if(e.key==='Enter' && !startBtn.disabled) startBtn.click(); });
+
+startBtn.addEventListener('click', ()=>{
+  ensureAudio();
+  SFX.start();
+  state.name = nameInput.value.trim().slice(0,18) || 'Student';
+  state.startedAt = Date.now();
+  hudName.textContent = state.name;
+  avatarInitial.textContent = state.name[0].toUpperCase();
+  introScreen.classList.remove('active');
+  gameScreen.classList.add('active');
+  startBgLoop();
+  loadNextCard();
+});
+
+soundToggle.addEventListener('click', ()=>{
+  state.soundOn = !state.soundOn;
+  soundToggle.textContent = state.soundOn ? '🔊' : '🔇';
+  ensureAudio();
+  if(state.soundOn) startBgLoop(); else stopBgLoop();
+});
+
+/* ============================================================
+   SECTION 6: DECK ENGINE
+   ============================================================ */
+function eligiblePool(){
+  return CARDS.filter(c=>{
+    if(state.shown.has(c.id)) return false;
+    if(c.requires && !c.requires.every(f=>state.flags.has(f))) return false;
+    if(c.excludes && c.excludes.some(f=>state.flags.has(f))) return false;
+    return true;
+  });
+}
+
+function pickNextCard(){
+  while(state.queue.length){
+    const id = state.queue.shift();
+    const c = CARDS.find(x=>x.id===id);
+    if(c && !state.shown.has(id) && (!c.requires || c.requires.every(f=>state.flags.has(f)))) return c;
+  }
+  const pool = eligiblePool();
+  if(pool.length === 0) return null;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function loadNextCard(){
+  const card = pickNextCard();
+  if(!card){
+    // deck exhausted with no stat ever hitting 0/100 — natural ending
+    triggerNaturalEnding();
+    return;
+  }
+  state.currentCard = card;
+  state.cardCount++;
+  dayBadge.textContent = `CARD ${state.cardCount}`;
+  cardEmoji.textContent = card.emoji;
+  cardText.textContent = card.text;
+  cardKicker.textContent = card.kicker || 'Situation';
+  cardMeta.textContent = pickMeta();
+  btnDeclineMain.textContent = `✕ ${card.decline.label}`;
+  btnAgreeMain.textContent = `✓ ${card.agree.label}`;
+  btnDeclineMain.disabled = false; btnAgreeMain.disabled = false;
+  cardEl.style.transition = 'none';
+  cardEl.style.transform = 'translate(0,0) rotate(0deg)';
+  cardEl.style.opacity = '1';
+  requestAnimationFrame(()=>{ cardEl.style.transition=''; });
+  resultModal.classList.remove('show');
+}
+function pickMeta(){
+  const metas = ['Sydney, AU','Semester in progress','Somewhere, probably UTS/UNSW/USYD','International Student Life™'];
+  return metas[Math.floor(Math.random()*metas.length)];
+}
+
+/* ============================================================
+   SECTION 7: RESOLVE A CHOICE
+   ============================================================ */
+function resolveChoice(isAgree){
+  const card = state.currentCard;
+  if(!card) return;
+  const choice = isAgree ? card.agree : card.decline;
+  state.shown.add(card.id);
+  btnAgreeMain.disabled = true; btnDeclineMain.disabled = true;
+
+  let gained = false, lost = false;
+  Object.entries(choice.effects||{}).forEach(([k,v])=>{
+    state.stats[k] = clamp(state.stats[k] + v, 0, 100);
+    if(v>0) gained = true; if(v<0) lost = true;
+  });
+  (choice.flags||[]).forEach(f=>state.flags.add(f));
+  if(choice.next) state.queue.push(choice.next);
+
+  renderStats();
+  if(gained && !lost) SFX.gain(); else if(lost) SFX.lose();
+  if(isAgree) SFX.swipeYes(); else SFX.swipeNo();
+
+  state.history.push({
+    n: state.cardCount,
+    kicker: card.kicker || 'Situation',
+    situation: card.text,
+    choiceLabel: choice.label,
+    agree: isAgree,
+    effects: {...(choice.effects||{})},
+    response: choice.response,
+    statsAfter: {...state.stats}
+  });
+
+  state.pendingBreach = checkBreach();
+
+  // let the card finish flying off before the result appears
+  setTimeout(()=> showResultModal(choice, isAgree), 380);
+}
+
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+function checkBreach(){
+  for(const s of STATS){
+    if(state.stats[s] <= 0) return {stat:s, dir:'low'};
+  }
+  for(const s of STATS){
+    if(state.stats[s] >= 100) return {stat:s, dir:'high'};
+  }
+  return null;
+}
+
+const RESULT_HOLD_MS = 10000;
+let resultTimerHandle = null;
+
+function showResultModal(choice, isAgree){
+  resultStamp.textContent = isAgree ? 'Approved' : 'Declined';
+  resultStamp.className = 'result-stamp ' + (isAgree ? 'yes' : 'no');
+  resultEmoji.textContent = isAgree ? '✅' : '🚫';
+  resultText.textContent = choice.response;
+  const chips = Object.entries(choice.effects||{}).map(([k,v])=>{
+    const cls = v>0?'pos':'neg';
+    return `<span class="chip ${cls}">${STAT_META[k].icon} ${v>0?'+':''}${v}</span>`;
+  }).join('');
+  resultDeltas.innerHTML = chips;
+  resultModal.classList.add('show');
+  startResultTimer();
+}
+
+function startResultTimer(){
+  clearTimeout(resultTimerHandle);
+  resultTimerFill.style.transition = 'none';
+  resultTimerFill.style.width = '100%';
+  // force reflow so the transition below actually animates from 100%
+  void resultTimerFill.offsetWidth;
+  resultTimerFill.style.transition = `width ${RESULT_HOLD_MS/1000}s linear`;
+  resultTimerFill.style.width = '0%';
+  resultTimerHandle = setTimeout(proceedFromResult, RESULT_HOLD_MS);
+}
+function clearResultTimer(){
+  clearTimeout(resultTimerHandle);
+  resultTimerHandle = null;
+  resultTimerFill.style.transition = 'none';
+}
+
+function proceedFromResult(){
+  clearResultTimer();
+  resultModal.classList.remove('show');
+  if(state.pendingBreach){
+    const breach = state.pendingBreach;
+    state.pendingBreach = null;
+    setTimeout(()=> triggerEnding(breach), 250);
+  } else {
+    loadNextCard();
+  }
+}
+
+skipBtn.addEventListener('click', ()=>{
+  SFX.click();
+  proceedFromResult();
+});
+
+
+
+function renderStats(){
+  STATS.forEach(s=>{
+    const val = state.stats[s];
+    const fill = document.querySelector(`#stat-${s} .stat-fill`);
+    const statEl = document.querySelector(`#stat-${s}`);
+    fill.style.width = val+'%';
+    if(val<=20 || val>=80) statEl.classList.add('warn'); else statEl.classList.remove('warn');
+  });
+  const anyCritical = STATS.some(s=>state.stats[s]<=15 || state.stats[s]>=85);
+  document.body.classList.toggle('crisis', anyCritical);
+}
+
+/* ============================================================
+   SECTION 8: CARD INTERACTIONS (drag-to-swipe + always-visible buttons)
+   ============================================================ */
+let dragging = false, startX = 0, startY = 0, curX = 0, moved = false;
+
+cardEl.addEventListener('pointerdown', e=>{
+  if(e.target.closest('.choice-btn')) return; // let button taps through, don't start a drag
+  ensureAudio();
+  dragging = true; moved = false;
+  startX = e.clientX; startY = e.clientY; curX = 0;
+  cardEl.setPointerCapture(e.pointerId);
+});
+cardEl.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  curX = e.clientX - startX;
+  const dy = e.clientY - startY;
+  if(Math.abs(curX) > 6) moved = true;
+  const rot = curX/18;
+  cardEl.style.transform = `translate(${curX}px, ${dy*0.15}px) rotate(${rot}deg)`;
+  const yesOp = Math.max(0, Math.min(1, curX/110));
+  const noOp = Math.max(0, Math.min(1, -curX/110));
+  stampYes.style.opacity = yesOp;
+  stampNo.style.opacity = noOp;
+});
+cardEl.addEventListener('pointerup', e=>{
+  if(!dragging) return;
+  dragging = false;
+  if(Math.abs(curX) > 95){
+    commitSwipe(curX > 0);
+  } else {
+    // snap back
+    cardEl.style.transform = 'translate(0,0) rotate(0deg)';
+    stampYes.style.opacity = 0; stampNo.style.opacity = 0;
+  }
+});
+cardEl.addEventListener('pointercancel', ()=>{
+  dragging = false;
+  cardEl.style.transform = 'translate(0,0) rotate(0deg)';
+  stampYes.style.opacity = 0; stampNo.style.opacity = 0;
+});
+
+function commitSwipe(isAgree){
+  SFX.tap();
+  const flyX = isAgree ? 700 : -700;
+  cardEl.style.transition = 'transform .4s ease, opacity .4s ease';
+  cardEl.style.transform = `translate(${flyX}px, -40px) rotate(${isAgree?28:-28}deg)`;
+  cardEl.style.opacity = '0';
+  stampYes.style.opacity = 0; stampNo.style.opacity = 0;
+  resolveChoice(isAgree);
+}
+
+btnAgreeMain.addEventListener('click', e=>{
+  e.stopPropagation();
+  if(btnAgreeMain.disabled) return;
+  ensureAudio(); SFX.click(); commitSwipe(true);
+});
+btnDeclineMain.addEventListener('click', e=>{
+  e.stopPropagation();
+  if(btnDeclineMain.disabled) return;
+  ensureAudio(); SFX.click(); commitSwipe(false);
+});
+
+/* ============================================================
+   SECTION 9: ENDINGS
+   ============================================================ */
+function triggerEnding(breach){
+  SFX.gameover();
+  stopBgLoop();
+  // check flag-based twist endings first
+  const twist = TWIST_ENDINGS.find(t => t.stat===breach.stat && t.dir===breach.dir && state.flags.has(t.flag));
+  if(twist){
+    showEnding(twist, breach);
+    return;
+  }
+  const pool = ENDINGS[breach.stat][breach.dir];
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  showEnding(pick, breach);
+}
+
+/* natural ending — deck exhausted, no stat ever hit 0 or 100 */
+const LIFE_BALANCE_KING = {
+  emoji:'👑', title:'Life Balance King',
+  text:"You made it through every single situation without a single stat ever crashing or maxing out. Money handled, grades solid, health intact, friendships alive, luck steady. You didn't just survive being an international student in Sydney — you actually mastered it. A wellness influencer wants to interview you. You politely decline. You're too busy living well."
+};
+const CAPITALIST_SLAVE = {
+  emoji:'💼', title:'Full-Time Capitalist Slave',
+  text:"You made it to graduation in one piece — nothing spectacular, nothing catastrophic. Grades: fine. Health: fine. Relationships: fine. You accept a stable graduate job at a company whose name you'll forget how to pronounce, get a lanyard, and become a fully-functioning cog in the machine. Congratulations. Sort of."
+};
+function pickBalancedEnding(){
+  const vals = STATS.map(s=>state.stats[s]);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+  const balanced = minV>=40 && maxV<=85 && avg>=55;
+  return balanced ? LIFE_BALANCE_KING : CAPITALIST_SLAVE;
+}
+function triggerNaturalEnding(){
+  SFX.gameover();
+  stopBgLoop();
+  showEnding(pickBalancedEnding(), null);
+}
+
+function showEnding(ending, breach){
+  gameScreen.classList.remove('active');
+  endingScreen.classList.add('active');
+  $('#endingEmoji').textContent = ending.emoji;
+  $('#endingTitle').textContent = ending.title;
+  $('#endingCopy').textContent = ending.text;
+  const badgeText = breach ? `${STAT_META[breach.stat].label.toUpperCase()} ${breach.dir==='low'?'HIT ZERO':'MAXED OUT'}` : 'SEMESTER COMPLETE';
+  $('#endingBadge').textContent = badgeText;
+  const playSecs = state.startedAt ? Math.round((Date.now()-state.startedAt)/1000) : 0;
+  $('#endingMeta').textContent = `${state.name} · survived ${state.cardCount} card${state.cardCount===1?'':'s'} · played ${formatDuration(playSecs)}`;
+  const statsWrap = $('#endingStats');
+  statsWrap.innerHTML = STATS.map(s=>`<span class="ending-stat">${STAT_META[s].icon} ${state.stats[s]}</span>`).join('');
+  state.lastEnding = { ...ending, badge: badgeText };
+  state.lastPlaytimeSeconds = playSecs;
+  submitPlayData(ending, breach, playSecs);
+}
+
+function formatDuration(totalSeconds){
+  const m = Math.floor(totalSeconds/60), s = totalSeconds%60;
+  return m>0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+/* ============================================================
+   SECTION 10: GOOGLE SHEETS DATA COLLECTION (optional — see CONFIG)
+   ============================================================ */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function submitPlayData(ending, breach, playSeconds){
+  if(!CONFIG.SHEET_API_URL) return;
+  const payload = {
+    action: 'submitPlay',
+    name: state.name,
+    cardsSurvived: state.cardCount,
+    playtimeSeconds: playSeconds,
+    endingTitle: ending.title,
+    endingCategory: breach ? `${breach.stat}_${breach.dir}` : 'natural',
+    finalStats: state.stats,
+    timestamp: new Date().toISOString()
+  };
+  // mode:'no-cors' — fire and forget, Apps Script still receives + processes the POST body
+  fetch(CONFIG.SHEET_API_URL, {
+    method:'POST',
+    mode:'no-cors',
+    headers:{'Content-Type':'text/plain'},
+    body: JSON.stringify(payload)
+  }).catch(()=>{ /* offline or not configured — game still works fine */ });
+}
+
+async function loadCommunityStats(){
+  const sumEl = $('#statsSummary');
+  const lbEl = $('#leaderboardList');
+  const ebEl = $('#endingBreakdown');
+  if(!CONFIG.SHEET_API_URL){
+    sumEl.textContent = 'Leaderboard isn\'t connected yet — ask the game owner to set up the Google Sheet link.';
+    lbEl.innerHTML = '<span class="fb-empty">Not connected.</span>';
+    ebEl.innerHTML = '<span class="fb-empty">Not connected.</span>';
+    return;
+  }
+  sumEl.textContent = 'Loading stats…';
+  lbEl.innerHTML = '<span class="fb-empty">Loading…</span>';
+  ebEl.innerHTML = '<span class="fb-empty">Loading…</span>';
+  try{
+    const res = await fetch(`${CONFIG.SHEET_API_URL}?action=leaderboard`);
+    const data = await res.json();
+    sumEl.innerHTML = `Total plays: <b>${data.totalPlays||0}</b> &nbsp;·&nbsp; Total playtime (all players): <b>${formatDuration(data.totalPlaytimeSeconds||0)}</b> &nbsp;·&nbsp; Avg cards survived: <b>${(data.avgCardsSurvived||0).toFixed(1)}</b>`;
+    lbEl.innerHTML = (data.leaderboard||[]).slice(0,10).map((row,i)=>
+      `<div class="lb-row"><span class="lb-rank">#${i+1}</span><span class="lb-name">${escapeHtml(row.name||'Anon')}</span><span class="lb-score">${row.cardsSurvived} cards</span></div>`
+    ).join('') || '<span class="fb-empty">No plays yet — be the first!</span>';
+    ebEl.innerHTML = (data.endingBreakdown||[]).map(e=>
+      `<div class="eb-row"><span class="eb-title">${escapeHtml(e.title)}</span><div class="eb-bar-track"><div class="eb-bar-fill" style="width:${e.pct}%"></div></div><span class="eb-pct">${e.pct.toFixed(1)}%</span></div>`
+    ).join('') || '<span class="fb-empty">No data yet.</span>';
+  }catch(err){
+    sumEl.textContent = '';
+    lbEl.innerHTML = '<span class="fb-empty">Could not load the leaderboard right now.</span>';
+    ebEl.innerHTML = '';
+  }
+}
+
+$('#toFeedbackBtn').addEventListener('click', ()=>{
+  SFX.click();
+  endingScreen.classList.remove('active');
+  feedbackScreen.classList.add('active');
+  loadCommunityStats();
+});
+$('#backToEndingBtn').addEventListener('click', ()=>{
+  SFX.click();
+  feedbackScreen.classList.remove('active');
+  endingScreen.classList.add('active');
+});
+$('#playAgainFromFeedback').addEventListener('click', ()=>{
+  $('#restartBtn').click();
+});
+
+$('#submitFeedbackBtn').addEventListener('click', ()=>{
+  const txt = $('#feedbackText').value.trim();
+  if(!txt) return;
+  SFX.click();
+  if(CONFIG.SHEET_API_URL){
+    fetch(CONFIG.SHEET_API_URL, {
+      method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ action:'submitFeedback', name: state.name, message: txt, timestamp: new Date().toISOString() })
+    }).catch(()=>{});
+  }
+  $('#feedbackForm').style.display = 'none';
+  $('#feedbackThanks').style.display = 'block';
+});
+
+/* ============================================================
+   SECTION 11: DOWNLOAD PLAYER RESULTS
+   ============================================================ */
+function buildResultsReport(){
+  const lines = [];
+  const now = new Date();
+  lines.push('SWIPE VISA — RESULTS');
+  lines.push(`Player: ${state.name}`);
+  lines.push(`Date: ${now.toLocaleString()}`);
+  lines.push('='.repeat(44));
+  if(state.lastEnding){
+    lines.push('');
+    lines.push(`FINAL ENDING (${state.lastEnding.badge}): ${state.lastEnding.title}`);
+    lines.push(state.lastEnding.text);
+  }
+  lines.push('');
+  lines.push('FINAL STATS:');
+  STATS.forEach(s=> lines.push(`  ${STAT_META[s].icon} ${STAT_META[s].label}: ${state.stats[s]}`));
+  lines.push('');
+  lines.push(`Cards played: ${state.cardCount}`);
+  lines.push(`Playtime: ${formatDuration(state.lastPlaytimeSeconds || 0)}`);
+  lines.push('');
+  lines.push('-'.repeat(44));
+  lines.push('YOUR PLAYTHROUGH');
+  lines.push('-'.repeat(44));
+  state.history.forEach(h=>{
+    const deltaStr = Object.entries(h.effects).map(([k,v])=>`${STAT_META[k].icon}${v>0?'+':''}${v}`).join(' ') || 'no stat change';
+    lines.push('');
+    lines.push(`#${h.n} [${h.kicker}] ${h.situation}`);
+    lines.push(`   → Chose (${h.agree?'AGREE':'DECLINE'}): ${h.choiceLabel}`);
+    lines.push(`   Effects: ${deltaStr}`);
+    lines.push(`   "${h.response}"`);
+  });
+  lines.push('');
+  lines.push('='.repeat(44));
+  lines.push('Play again anytime — Swipe Visa');
+  return lines.join('\n');
+}
+
+$('#downloadBtn').addEventListener('click', ()=>{
+  SFX.click();
+  const report = buildResultsReport();
+  const blob = new Blob([report], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safeName = (state.name || 'player').replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  a.href = url;
+  a.download = `${safeName}-swipe-visa-results.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=> URL.revokeObjectURL(url), 2000);
+});
+
+$('#restartBtn').addEventListener('click', ()=>{
+  SFX.click();
+  state = { name:'', stats:{money:50,grades:50,health:50,rel:50,luck:50}, flags:new Set(), shown:new Set(), queue:[], cardCount:0, currentCard:null, soundOn: state.soundOn, history:[], pendingBreach:null, lastEnding:null, lastPlaytimeSeconds:0, startedAt:null };
+  renderStats();
+  nameInput.value = '';
+  startBtn.disabled = true;
+  endingScreen.classList.remove('active');
+  feedbackScreen.classList.remove('active');
+  $('#feedbackForm').style.display = '';
+  $('#feedbackThanks').style.display = 'none';
+  $('#feedbackText').value = '';
+  introScreen.classList.add('active');
+});
+
+/* init */
+renderStats();
+</script>
+</body>
+</html>
